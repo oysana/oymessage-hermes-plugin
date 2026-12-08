@@ -55,6 +55,14 @@ def canonical_shape(ui_meta):
     return True, bots.get("shape")
 
 
+def public_ui_meta(ui_meta):
+    """The only profile metadata a paired browser needs: whether a canonical bot shape exists."""
+    present, shape = canonical_shape(ui_meta)
+    if not present:
+        return None
+    return {"hermes-bots": {"shape": shape if shape is None or isinstance(shape, (str, int, float, bool)) else None}}
+
+
 def _hash_text(text):
     value = 0
     for char in text:
@@ -145,9 +153,9 @@ class AvatarStore(JsonStore):
         return result
 
 
-def resolve_avatar_assignments(store, profiles):
+def resolve_avatar_assignments(store, profiles, reserved=()):
     needed = []
-    reserved = set()
+    reserved = set(reserved)
     for name, ui_meta in sorted(profiles):
         present, shape = canonical_shape(ui_meta)
         if not present:

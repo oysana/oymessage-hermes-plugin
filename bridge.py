@@ -14,7 +14,7 @@ from starlette.datastructures import Headers
 from starlette.responses import JSONResponse, Response
 
 from . import push
-from .avatars import AvatarStore, has_profile_avatar, read_profile_ui_meta, resolve_avatar_assignments
+from .avatars import AvatarStore, canonical_shape, has_profile_avatar, public_ui_meta, read_profile_ui_meta, resolve_avatar_assignments
 from .migration import LEGACY_ORIGINS, LEGACY_PROFILES
 from .onboarding import suppress_first_contact_note
 from .pairing import DEVICE_RE, RESERVED_PROFILES, SITE_ORIGINS, TOKEN_RE, PairingStore, settings_connect_link
@@ -670,11 +670,11 @@ class BridgeIngress:
                     "display_name": metadata.get("display_name") or name,
                     "description": metadata.get("description") or "",
                     "model": model.get("default") if isinstance(model, dict) else model,
-                    "ui_meta_revisions": ui_meta_revisions,
                     "has_avatar": has_profile_avatar(home),
                 }
-                if ui_meta is not None:
-                    row["ui_meta"] = ui_meta
+                public_meta = public_ui_meta(ui_meta)
+                if public_meta is not None:
+                    row["ui_meta"] = public_meta
                 avatar_profiles.append((name, ui_meta))
                 if include_sessions:
                     activity = []
@@ -698,7 +698,19 @@ class BridgeIngress:
                             })
                     row["live_sessions"] = activity
                 profiles.append(row)
-            assignments = resolve_avatar_assignments(self.avatars, avatar_profiles)
+            reserved_shapes = set()
+            for profile in self.profiles:
+                try:
+                    meta, _ = read_profile_ui_meta(resolved_profile_home(profile, resolve_profile_env))
+                except (ValueError, FileNotFoundError, OSError):
+                    continue
+                present, shape = canonical_shape(meta)
+                if present and shape:
+                    reserved_shapes.add(shape)
+            try:
+                assignments = resolve_avatar_assignments(self.avatars, avatar_profiles, reserved_shapes)
+            except (OSError, ValueError, TypeError, KeyError):
+                assignments = {}
             for row in profiles:
                 assignment = assignments.get(row["name"])
                 if assignment is not None:
