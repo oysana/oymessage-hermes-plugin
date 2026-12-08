@@ -33,7 +33,7 @@ from .pairing import APP_ORIGIN, RESERVED_PROFILES, LEGACY_SUNSET, PairingStore,
 from .service import current_profile
 
 DEFAULT_PORT = 9119
-PLUGIN_SOURCE = "oysana/OyMessage#hermes-plugin/oymessage"
+PLUGIN_SOURCE = "oysana/oymessage-hermes-plugin"
 SERVICE_MARKER = "# Written by hermes oymessage setup"
 
 
