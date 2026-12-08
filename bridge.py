@@ -14,6 +14,7 @@ from starlette.datastructures import Headers
 from starlette.responses import JSONResponse, Response
 
 from . import push
+from .avatars import AvatarStore, has_profile_avatar, read_profile_ui_meta, resolve_avatar_assignments
 from .migration import LEGACY_ORIGINS, LEGACY_PROFILES
 from .onboarding import suppress_first_contact_note
 from .pairing import DEVICE_RE, RESERVED_PROFILES, SITE_ORIGINS, TOKEN_RE, PairingStore, settings_connect_link
@@ -232,6 +233,7 @@ class BridgeIngress:
         self.launch_home = launch_home.resolve()
         self.launch_profile = launch_profile
         self.pairing = PairingStore(launch_home)
+        self.avatars = AvatarStore(launch_home)
         self.push = push.Hub(launch_home, self.pairing, self._profile_of) if push.AVAILABLE else None
         push.publish(self.push)
         self.cross_origin = CORSMiddleware(
@@ -644,6 +646,7 @@ class BridgeIngress:
 
         def roster(include_sessions):
             profiles = []
+            avatar_profiles = []
             live = ()
             if include_sessions:
                 from tools import async_delegation
@@ -661,12 +664,18 @@ class BridgeIngress:
                 except (ValueError, OSError):
                     continue
                 model = config.get("model")
+                ui_meta, ui_meta_revisions = read_profile_ui_meta(home)
                 row = {
                     "name": name, "is_default": home == self.launch_home,
                     "display_name": metadata.get("display_name") or name,
                     "description": metadata.get("description") or "",
                     "model": model.get("default") if isinstance(model, dict) else model,
+                    "ui_meta_revisions": ui_meta_revisions,
+                    "has_avatar": has_profile_avatar(home),
                 }
+                if ui_meta is not None:
+                    row["ui_meta"] = ui_meta
+                avatar_profiles.append((name, ui_meta))
                 if include_sessions:
                     activity = []
                     for sid, session in live:
@@ -689,6 +698,11 @@ class BridgeIngress:
                             })
                     row["live_sessions"] = activity
                 profiles.append(row)
+            assignments = resolve_avatar_assignments(self.avatars, avatar_profiles)
+            for row in profiles:
+                assignment = assignments.get(row["name"])
+                if assignment is not None:
+                    row["avatar_assignment"] = assignment
             return {"profiles": profiles}
 
         async def reply(rpc_id, **fields):
