@@ -1,0 +1,7 @@
+{
+  "name": "oymessage",
+  "label": "OyMessage",
+  "version": "1.0.0",
+  "tab": { "hidden": true },
+  "api": "plugin_api.py"
+}

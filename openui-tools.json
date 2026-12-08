@@ -1,0 +1,86 @@
+[
+  {
+    "name": "oy.weather",
+    "description": "Fetch the current Open-Meteo weather at coordinates.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "latitude": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Latitude",
+          "type": "number"
+        },
+        "longitude": {
+          "maximum": 180,
+          "minimum": -180,
+          "title": "Longitude",
+          "type": "number"
+        }
+      },
+      "required": [
+        "latitude",
+        "longitude"
+      ],
+      "title": "WeatherArgs",
+      "type": "object"
+    }
+  },
+  {
+    "name": "oy.tasks",
+    "description": "List recent sessions (with the opening of each last reply) and cron jobs in this profile.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "default": 10,
+          "maximum": 50,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "title": "TasksArgs",
+      "type": "object"
+    }
+  },
+  {
+    "name": "oy.usage",
+    "description": "Read recorded Hermes token and cost totals for this profile, with tokens per day for the last week.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "Args",
+      "type": "object"
+    }
+  },
+  {
+    "name": "oy.http_json",
+    "description": "Fetch JSON from an exact HTTPS URL approved in this profile.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "maxLength": 2048,
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "title": "HttpJsonArgs",
+      "type": "object"
+    }
+  },
+  {
+    "name": "oy.panel_data",
+    "description": "Read the latest saved snapshot of the current Home panel.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "Args",
+      "type": "object"
+    }
+  }
+]

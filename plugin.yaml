@@ -1,0 +1,24 @@
+name: oymessage
+version: 1.0.0
+description: OyMessage Home panels, mini apps, artifacts, and OpenUI skills
+requires_hermes: ">=0.23.4"
+provides_tools:
+  - oy_miniapp_upsert
+  - oy_present
+  - oy_app_upsert
+  - oy_app_delete
+  - oy_app_state_get
+  - oy_app_state_put
+  - oy_panel_upsert
+  - oy_panel_delete
+  - oy_panel_data_put
+  - oy_artifact_create
+  - oy_artifact_update
+  - oy_weather
+  - oy_tasks
+  - oy_usage
+  - oy_http_json
+
+provides_hooks:
+  - on_human_input_request
+  - post_llm_call
