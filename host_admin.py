@@ -29,7 +29,7 @@ from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
 from .bridge import (
-    DOCTOR_PATH, EXCHANGE_PATH, LOOPBACK, PREFIX, PROFILE_NAME, PROTOCOL, WIRE, WS_PATH, enabled, opt_in_settings,
+    DOCTOR_PATH, EXCHANGE_PATH, LOOPBACK, PLUGIN_VERSION, PREFIX, PROFILE_NAME, PROTOCOL, WIRE, WS_PATH, enabled, opt_in_settings,
     resolved_profile_home, valid_connect_url,
 )
 from .migration import LEGACY_ORIGINS, LEGACY_PROFILES
@@ -452,13 +452,13 @@ def wait_for_serve(port, home, seconds=45):
 
 # Browser-like checks
 
-REPORTED = ("profiles", "origins", "connectUrl", "wire")
+REPORTED = ("profiles", "origins", "connectUrl", "wire", "pluginVersion")
 
 
 def loaded_settings(settings):
     """What the running bridge reports through the doctor route, for this config and this version of the plugin."""
     return {"profiles": sorted(settings.profiles), "origins": list(settings.origins), "connectUrl": settings.connect_url,
-            "wire": WIRE}
+            "wire": WIRE, "pluginVersion": PLUGIN_VERSION}
 
 
 @contextmanager
@@ -768,7 +768,7 @@ def doctor_command(args):
         version = getattr(info, "version", None) or (info.get("version") if isinstance(info, dict) else None) or "unknown"
     except Exception:
         version = "unknown"
-    rows.append(("version", True, f"Hermes {version}"))
+    rows.append(("version", True, f"Hermes {version}, OyMessage {PLUGIN_VERSION}"))
     model = configured_model(config if isinstance(config, dict) else {})
     rows.append(("model", bool(model), model or "no default model is visible in config.yaml"))
     legacy = store.legacy_browsers() if usable else []
@@ -796,5 +796,9 @@ def add_admin_commands(commands):
     setup.add_argument("--allow-public", action="store_true", help="Allow a public Tailscale Funnel route")
     setup.add_argument("--link", action="store_true", help="Print the link and QR code instead of opening a browser here")
     setup.set_defaults(func=setup_command)
+    from .updates import updates_command
+    updates = commands.add_parser("updates", help="Show OyMessage update status")
+    updates.add_argument("--follow", action="store_true", help="Allow Hermes to update this official release from main")
+    updates.set_defaults(func=updates_command)
     doctor = commands.add_parser("doctor", help="Check the website connection the way a browser does")
     doctor.set_defaults(func=doctor_command)

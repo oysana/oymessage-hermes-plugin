@@ -57,7 +57,6 @@ LINES = {
     "question": {"ru": "Агент ждёт вашего ответа", "en": "The agent is waiting for your reply"},
     "approval": {"ru": "Нужно ваше подтверждение", "en": "Your approval is needed"},
 }
-HUMAN_INPUT = {"clarify": "question"}  # approvals, sudo and secrets ask for confirmation
 
 
 def b64u(data):
@@ -338,7 +337,7 @@ class Hub:
         self._enqueue(("turn", session_key, turn_id or object()), session_key, reason)
 
     def needs_person(self, session_key, request_id, kind):
-        self._enqueue(("ask", request_id or object()), session_key, HUMAN_INPUT.get(kind, "approval"))
+        self._enqueue(("ask", request_id or object()), session_key, "question" if kind == "clarify" else "approval")
 
     def _enqueue(self, key, session_key, reason):
         if not isinstance(session_key, str) or not session_key:

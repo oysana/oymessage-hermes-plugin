@@ -1,5 +1,5 @@
 name: oymessage
-version: 2.0.0
+version: 2.1.0
 description: OyMessage Home panels, artifacts, and OpenUI skills
 requires_hermes: ">=0.23.4"
 provides_tools:

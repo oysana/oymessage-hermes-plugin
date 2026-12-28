@@ -25,6 +25,7 @@ from .pairing import (
     iso, settings_connect_link, strong_secret,
 )
 from .service import current_profile
+from .updates import installed_version
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +42,7 @@ PRESENCE_METHOD = "oymessage.presence"
 PROTOCOL = "oymessage.v1"
 # Raised when the bridge starts to answer browsers differently, so setup restarts a serve that still runs older code.
 WIRE = 3
+PLUGIN_VERSION = installed_version(Path(__file__).parent)
 # What a refused socket closes with. docs/HERMES-PLUGIN.md, "Wire contract", says what each one means to the page.
 CLOSE_CODES = {401: 4401, 403: 4403, 410: 4408, 429: 4429}
 BRIDGE_OFF = Refusal(403, "bridge-off")
@@ -609,7 +611,7 @@ class BridgeIngress:
             # Only doctor's own key sees what this running bridge loaded, so setup can compare it to config.
             await (JSONResponse({
                 "profiles": sorted(self.profiles), "origins": list(self.settings.origins),
-                "connectUrl": self.settings.connect_url, "launchProfile": self.launch_profile, "wire": WIRE,
+                "connectUrl": self.settings.connect_url, "launchProfile": self.launch_profile, "wire": WIRE, "pluginVersion": PLUGIN_VERSION,
             }) if grant.kind == "probe" and scope["method"] == "GET" else Response(status_code=404))(scope, receive, send)
             return
         frames = []
