@@ -588,14 +588,27 @@ def plan_setup(args):
     except StoreUnsafe as exc:
         raise SetupError(str(exc)) from exc
     explicit_port = getattr(args, "port", None)
-    port = explicit_port or configured_port(config) or DEFAULT_PORT
+    port = explicit_port if explicit_port is not None else configured_port(config) or DEFAULT_PORT
     if not 0 < port < 65536:
         raise SetupError("--port must be between 1 and 65535")
     owner = port_owner(port, home)
+    existing_url = configured_url(config)
+    connect_url = getattr(args, "connect_url", None)
+    public_host = getattr(args, "public_host", None)
+    if owner not in ("ours", "free") and explicit_port is None and not (
+        configured_port(config) or existing_url or connect_url or public_host
+    ):
+        try:
+            with socket.socket() as candidate:
+                candidate.bind(("127.0.0.1", 0))
+                port = candidate.getsockname()[1]
+        except OSError as exc:
+            raise SetupError("no local port is available for OyMessage") from exc
+        owner = port_owner(port, home)
+        connect_url = f"http://127.0.0.1:{port}"
     if owner not in ("ours", "free"):
         raise SetupError(f"port {port} is used by {owner}. Setup will not touch it; pass --port with a free port")
-    existing_url = configured_url(config)
-    route = choose_route(port, getattr(args, "connect_url", None), getattr(args, "public_host", None), existing_url)
+    route = choose_route(port, connect_url, public_host, existing_url)
     if route.public and not getattr(args, "allow_public", False):
         what = "a public Tailscale Funnel route" if "Funnel" in route.reason else "not a this-computer or private Tailscale address"
         raise SetupError(f"{route.url} is {what}, so anyone on the internet may reach it. "
