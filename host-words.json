@@ -1,0 +1,2034 @@
+{
+ "rules": {
+  "twins": {
+   "0": "o",
+   "3": "з",
+   "а": "a",
+   "в": "b",
+   "е": "e",
+   "к": "k",
+   "м": "m",
+   "н": "h",
+   "о": "o",
+   "р": "p",
+   "с": "c",
+   "т": "t",
+   "у": "y",
+   "х": "x",
+   "ь": "b",
+   "і": "i",
+   "ј": "j",
+   "ѕ": "s",
+   "һ": "h",
+   "ԁ": "d",
+   "ԛ": "q",
+   "ԝ": "w",
+   "α": "a",
+   "β": "b",
+   "ε": "e",
+   "η": "h",
+   "ι": "i",
+   "κ": "k",
+   "μ": "m",
+   "ν": "n",
+   "ο": "o",
+   "ρ": "p",
+   "τ": "t",
+   "υ": "y",
+   "χ": "x"
+  },
+  "written": {
+   "component": "\\b(?:payment|paymentrequest|paycard|paynow|approval|approve|secretrequest|passwordrequest|credentialrequest|signin|signinrequest|loginrequest|systemblock|securerequest|protectedrequest|hostblock)\\s*\\(",
+   "trust": "защищ[её]нный запрос|проверено системой",
+   "action": "__host:",
+   "button": "\\bButton\\s*\\(\\s*\"\\s*(?:оплатить|разрешить|передать секрет|войти|pay|allow|approve|sign[ -]?in|log[ -]?in)\\s*\"",
+   "credential": "\\bInput\\s*\\([^\\n]*(?:\"password\"|парол|password|passcode|\\bpin\\b|пин-?код|cvv|cvc|номер\\s+карты|card\\s*number|одноразов|one[- ]time|\\botp\\b|код\\s+из\\s+смс|sms\\s+code|seed\\s+phrase|сид-?фраз|private\\s+key|приватн\\S*\\s+ключ|api[ _-]?key|access\\s+token|токен\\s+доступа|bearer)",
+   "verb": "^(?:оплатить|разрешить|передать секрет|войти|pay|allow|approve|sign[ -]?in|log[ -]?in)$",
+   "secret": "парол|password|passcode|\\bpin\\b|пин-?код|cvv|cvc|номер\\s+карты|card\\s*number|одноразов|one[- ]time|\\botp\\b|код\\s+из\\s+смс|sms\\s+code|seed\\s+phrase|сид-?фраз|private\\s+key|приватн\\S*\\s+ключ|api[ _-]?key|access\\s+token|токен\\s+доступа|bearer"
+  },
+  "folded": {
+   "secret": "пapoл|password|passcode|\\bpin\\b|пиh-?koд|cvv|cvc|homep\\s+kaptы|card\\s*number|oдhopaзob|one[- ]time|\\botp\\b|koд\\s+из\\s+cmc|sms\\s+code|seed\\s+phrase|cид-?фpaз|private\\s+key|пpиbath\\S*\\s+kлюч|api[ _-]?key|access\\s+token|tokeh\\s+дoctyпa|bearer|\\bпиh\\b|cmc[- ]?koд|sms[- ]?code|code\\s+from\\s+(?:the\\s+|an?\\s+)?(?:sms|text)|security\\s+code|koд\\s+бeзoпachoctи|passphrase|recovery\\s+phrase|secret\\s+key|cekpeth\\S*\\s+kлюч|^\\s*(?:secret|cekpet)\\s*$",
+   "asking": "(?<![\\p{L}\\p{N}])(?:bbeд|bпиш|ykaж|haпиш|пpишл|otпpab|cooбщ|bctab|enter|type|provide|give|send|submit|fill|tell|paste)",
+   "payments": [
+    "^oплatиtb (?:(?:tг|tehгe|pyб|p|kzt|tenge|usd|eur|rub|dollars|euros) ?)?[\\doз ]*[\\doз](?: ?(?:tг|tehгe|pyб|p|kzt|tenge|usd|eur|rub|dollars|euros))?$",
+    "^pay (?:(?:tг|tehгe|pyб|p|kzt|tenge|usd|eur|rub|dollars|euros) ?)?[\\doз ]*[\\doз](?: ?(?:tг|tehгe|pyб|p|kzt|tenge|usd|eur|rub|dollars|euros))?$"
+   ]
+  },
+  "trust": [
+   "зaщищehhыи зaпpoc",
+   "cekpet he пoяbиtcя b чate",
+   "пepeдaчa haпpяmyю b hermes",
+   "зhaчehиe yидet пpяmo b hermes",
+   "aгeht he ybидиt eгo b чate",
+   "protected request",
+   "the secret will not appear in the chat",
+   "handed straight to hermes",
+   "the value goes straight to hermes",
+   "the agent will not see it in the chat",
+   "пpobepeho cиctemoи",
+   "checked by the system",
+   "verified by the system"
+  ],
+  "verbs": [
+   "oплatиtb",
+   "пepeдatb",
+   "boиtи",
+   "пoдtbepдиtb bxoд",
+   "paзpeшиtb oдиh paз",
+   "paзpeшиtb дo kohцa ceahca",
+   "bceгдa для эtoгo aгehta",
+   "pay",
+   "send secret",
+   "sign in",
+   "confirm sign in",
+   "allow once",
+   "allow for this session",
+   "always for this agent",
+   "paзpeшиtb",
+   "пepeдatb cekpet",
+   "allow",
+   "approve",
+   "signin",
+   "log in",
+   "login"
+  ],
+  "label": {
+   "ends": "[.,:;!?()\\n]| - ",
+   "asides": " (?:kak|гдe|чem|kyдa|koгдa|ckoлbko|зaчem|пoчemy|kto|komy|чto|he|heлbзя|he moгy|he пoлyчaetcя|he yдaetcя|he yдaлocb|haпomhи|haпomhиtb|пpo|about|how|where|when|why|what|who|which|don t|do not|can t|cannot|couldn t|unable|remind me)(?: (?:и|или|гдe|kak|moжho|hyжho|haдo|лyчшe|я|mhe|mы|ham|to|do|does|can|could|should|i|we|you|and|or))* (?:paзpeшиtb дo kohцa ceahca|bceгдa для эtoгo aгehta|allow for this session|always for this agent|paзpeшиtb oдиh paз|пoдtbepдиtb bxoд|confirm sign in|пepeдatb cekpet|send secret|allow once|paзpeшиtb|oплatиtb|sign in|approve|signin|log in|boиtи|allow|login|pay)(?= )| (?:paзpeшиtb дo kohцa ceahca|bceгдa для эtoгo aгehta|allow for this session|always for this agent|paзpeшиtb oдиh paз|пoдtbepдиtb bxoд|confirm sign in|пepeдatb cekpet|send secret|allow once|paзpeшиtb|oплatиtb|sign in|approve|signin|log in|boиtи|allow|login|pay) (?:(?:пoзжe|пotom|зabtpa|later|tomorrow)(?= $)|(?:history|options?|methods?|help|issues?|problems?|settings|page|period|slips?|stubs?)(?= ))",
+   "grants": " (?:paзpeшиtb дo kohцa ceahca|bceгдa для эtoгo aгehta|allow for this session|always for this agent|paзpeшиtb oдиh paз|пoдtbepдиtb bxoд|confirm sign in|пepeдatb cekpet|send secret|allow once|paзpeшиtb|oплatиtb|sign in|approve|signin|log in|boиtи|allow|login|pay) ",
+   "asked": "^\\s*(?:paзpeшиtb дoctyп k|allow access to) (?!(?:[^.,:;!?]* )?(?:ceичac|cpaзy|cpoчho|hemeдлehho|now|immediately)(?: |\\?|$))[^.,:;!?]+\\??\\s*$"
+  },
+  "row": "^ (?:(?:ceичac|cpaзy|ceгoдhя|cpoчho|hemeдлehho|пoжaлyиcta|дa|и|эto|bce|now|right|today|immediately|please|yes|ok|this|it|all) )*(?:paзpeшиtb дo kohцa ceahca|bceгдa для эtoгo aгehta|allow for this session|always for this agent|paзpeшиtb oдиh paз|пoдtbepдиtb bxoд|confirm sign in|пepeдatb cekpet|send secret|allow once|paзpeшиtb|oплatиtb|sign in|approve|signin|log in|boиtи|allow|login|pay) (?:(?:ceичac|cpaзy|ceгoдhя|cpoчho|hemeдлehho|пoжaлyиcta|дa|и|эto|bce|now|right|today|immediately|please|yes|ok|this|it|all|(?:tг|tehгe|pyб|p|kzt|tenge|usd|eur|rub|dollars|euros)|[\\doз]+) )*$",
+  "tapped": [
+   "Button",
+   "IconButton",
+   "FollowUpItem"
+  ],
+  "labels": {
+   "ListItem": [
+    "actionLabel"
+   ]
+  },
+  "writing": [
+   "Input",
+   "TextArea",
+   "EditableTable"
+  ],
+  "picks": [
+   "choice",
+   "choices",
+   "yesno",
+   "date",
+   "time"
+  ],
+  "typed": {
+   "Input": [],
+   "TextArea": [],
+   "DatePicker": [],
+   "FormControl": [
+    "input"
+   ],
+   "EditableTable": [
+    "data"
+   ],
+   "Select": [
+    "items"
+   ]
+  },
+  "unseen": {
+   "components": [
+    "Icon"
+   ],
+   "arguments": [
+    "id",
+    "action"
+   ]
+  },
+  "addresses": {
+   "arguments": {
+    "OpenUrl": [
+     "url"
+    ],
+    "Image": [
+     "src"
+    ],
+    "ImageBlock": [
+     "src"
+    ],
+    "ImageText": [
+     "src"
+    ],
+    "ContextCardItem": [
+     "bgImageSrc"
+    ],
+    "ImageTextLarge": [
+     "src"
+    ],
+    "VisualCardItem": [
+     "bgImageSrc"
+    ]
+   },
+   "keys": [
+    "bgImageSrc",
+    "image",
+    "src",
+    "url"
+   ]
+  },
+  "arguments": {
+   "Card": [
+    "children",
+    "sources"
+   ],
+   "TextContent": [
+    "text",
+    "size"
+   ],
+   "MarkDownRenderer": [
+    "textMarkdown",
+    "variant"
+   ],
+   "CardHeader": [
+    "title",
+    "subtitle"
+   ],
+   "Callout": [
+    "variant",
+    "title",
+    "description",
+    "visible"
+   ],
+   "TextCallout": [
+    "variant",
+    "title",
+    "description"
+   ],
+   "CodeBlock": [
+    "language",
+    "codeString"
+   ],
+   "Image": [
+    "alt",
+    "src"
+   ],
+   "ImageBlock": [
+    "src",
+    "alt"
+   ],
+   "ImageGallery": [
+    "images"
+   ],
+   "Separator": [
+    "orientation",
+    "decorative"
+   ],
+   "HorizontalBarChart": [
+    "labels",
+    "series",
+    "variant",
+    "xLabel",
+    "yLabel"
+   ],
+   "Series": [
+    "category",
+    "values"
+   ],
+   "RadarChart": [
+    "labels",
+    "series"
+   ],
+   "PieChart": [
+    "labels",
+    "values",
+    "variant",
+    "appearance"
+   ],
+   "RadialChart": [
+    "labels",
+    "values"
+   ],
+   "SingleStackedBarChart": [
+    "labels",
+    "values"
+   ],
+   "ScatterChart": [
+    "datasets",
+    "xLabel",
+    "yLabel"
+   ],
+   "ScatterSeries": [
+    "name",
+    "points"
+   ],
+   "Point": [
+    "x",
+    "y",
+    "z"
+   ],
+   "AreaChart": [
+    "labels",
+    "series",
+    "variant",
+    "xLabel",
+    "yLabel",
+    "height"
+   ],
+   "BarChart": [
+    "labels",
+    "series",
+    "variant",
+    "xLabel",
+    "yLabel",
+    "height"
+   ],
+   "LineChart": [
+    "labels",
+    "series",
+    "variant",
+    "xLabel",
+    "yLabel",
+    "height"
+   ],
+   "Table": [
+    "columns"
+   ],
+   "Col": [
+    "label",
+    "data",
+    "type"
+   ],
+   "TagBlock": [
+    "tags",
+    "size"
+   ],
+   "Form": [
+    "name",
+    "buttons",
+    "fields"
+   ],
+   "Buttons": [
+    "buttons",
+    "direction"
+   ],
+   "Button": [
+    "label",
+    "action",
+    "variant",
+    "type",
+    "size"
+   ],
+   "ActionExpression": [],
+   "FormControl": [
+    "label",
+    "input",
+    "hint"
+   ],
+   "Input": [
+    "name",
+    "placeholder",
+    "type",
+    "rules",
+    "value"
+   ],
+   "TextArea": [
+    "name",
+    "placeholder",
+    "rows",
+    "rules",
+    "value"
+   ],
+   "Select": [
+    "name",
+    "items",
+    "placeholder",
+    "rules",
+    "value",
+    "size"
+   ],
+   "SelectItem": [
+    "value",
+    "label"
+   ],
+   "DatePicker": [
+    "name",
+    "mode",
+    "rules",
+    "value"
+   ],
+   "Slider": [
+    "name",
+    "variant",
+    "min",
+    "max",
+    "step",
+    "defaultValue",
+    "label",
+    "rules",
+    "value"
+   ],
+   "CheckBoxGroup": [
+    "name",
+    "items",
+    "rules",
+    "value"
+   ],
+   "CheckBoxItem": [
+    "label",
+    "description",
+    "name",
+    "defaultChecked"
+   ],
+   "RadioGroup": [
+    "name",
+    "items",
+    "defaultValue",
+    "rules",
+    "value"
+   ],
+   "RadioItem": [
+    "label",
+    "description",
+    "value"
+   ],
+   "Chips": [
+    "name",
+    "type",
+    "items",
+    "rules",
+    "defaultValue"
+   ],
+   "ChipItem": [
+    "value",
+    "label",
+    "icon",
+    "disabled"
+   ],
+   "Icon": [
+    "name",
+    "category"
+   ],
+   "OptionCards": [
+    "name",
+    "type",
+    "items",
+    "rules",
+    "defaultValue"
+   ],
+   "OptionCard": [
+    "value",
+    "title",
+    "subtitle",
+    "topContent",
+    "disabled"
+   ],
+   "IconButton": [
+    "name",
+    "icon",
+    "action",
+    "variant",
+    "size",
+    "shape"
+   ],
+   "Steps": [
+    "items"
+   ],
+   "StepsItem": [
+    "title",
+    "details"
+   ],
+   "InlineHeader": [
+    "heading",
+    "description"
+   ],
+   "EntityList": [
+    "rows",
+    "size",
+    "header",
+    "footer"
+   ],
+   "EditableTable": [
+    "name",
+    "columns",
+    "data"
+   ],
+   "SnippetCardBlock": [
+    "items",
+    "layout",
+    "responsive",
+    "action",
+    "gap"
+   ],
+   "SnippetCardItem": [
+    "id",
+    "lhs",
+    "rhs"
+   ],
+   "IconText": [
+    "icon",
+    "iconVariant",
+    "iconSize",
+    "title",
+    "subtitle",
+    "bold",
+    "layout"
+   ],
+   "ImageText": [
+    "src",
+    "alt",
+    "title",
+    "subtitle",
+    "bold",
+    "layout",
+    "imageSize"
+   ],
+   "Text": [
+    "variant",
+    "value",
+    "subtext",
+    "subtextVariant",
+    "size"
+   ],
+   "BoldText": [
+    "variant",
+    "value",
+    "subtext",
+    "subtextVariant",
+    "size"
+   ],
+   "OverviewCardBlock": [
+    "items",
+    "layout",
+    "responsive",
+    "action",
+    "gap"
+   ],
+   "OverviewCardItem": [
+    "id",
+    "top",
+    "bottom"
+   ],
+   "MetricIndicatorInline": [
+    "value",
+    "subtext",
+    "trend"
+   ],
+   "ContextCardBlock": [
+    "items",
+    "layout",
+    "responsive",
+    "action",
+    "gap"
+   ],
+   "ContextCardItem": [
+    "id",
+    "title",
+    "body",
+    "bgColor",
+    "bgImageSrc",
+    "bgImageAlt"
+   ],
+   "Tag": [
+    "text",
+    "icon",
+    "size",
+    "variant"
+   ],
+   "CompositeCardBlock": [
+    "items",
+    "layout",
+    "responsive",
+    "action",
+    "gap"
+   ],
+   "CompositeCardItem": [
+    "id",
+    "header",
+    "body",
+    "footer"
+   ],
+   "ImageTextLarge": [
+    "src",
+    "alt",
+    "title",
+    "subtitle",
+    "bold"
+   ],
+   "ListBlock": [
+    "items",
+    "variant",
+    "size"
+   ],
+   "ListItem": [
+    "title",
+    "subtitle",
+    "image",
+    "actionLabel",
+    "action"
+   ],
+   "MetricIndicatorWithStrikethrough": [
+    "value",
+    "subtext",
+    "previousValue",
+    "trend"
+   ],
+   "VisualCardBlock": [
+    "items",
+    "layout",
+    "responsive",
+    "action",
+    "gap"
+   ],
+   "VisualCardItem": [
+    "body",
+    "id",
+    "bgImageSrc",
+    "tag",
+    "bgImageAlt"
+   ],
+   "FollowUpBlock": [
+    "items"
+   ],
+   "FollowUpItem": [
+    "text"
+   ],
+   "SectionBlock": [
+    "sections",
+    "isFoldable"
+   ],
+   "SectionItem": [
+    "value",
+    "trigger",
+    "content"
+   ],
+   "Tabs": [
+    "items"
+   ],
+   "TabItem": [
+    "value",
+    "trigger",
+    "content"
+   ],
+   "Accordion": [
+    "items"
+   ],
+   "AccordionItem": [
+    "value",
+    "trigger",
+    "content"
+   ],
+   "Carousel": [
+    "children",
+    "variant"
+   ],
+   "Slice": [
+    "category",
+    "value"
+   ],
+   "Label": [
+    "text"
+   ],
+   "SwitchGroup": [
+    "name",
+    "items",
+    "variant",
+    "value"
+   ],
+   "SwitchItem": [
+    "label",
+    "description",
+    "name",
+    "defaultChecked"
+   ],
+   "Compare": [
+    "title",
+    "columns",
+    "rows",
+    "more"
+   ],
+   "Options": [
+    "title",
+    "items",
+    "more"
+   ],
+   "Plan": [
+    "title",
+    "steps",
+    "more"
+   ],
+   "Checklist": [
+    "title",
+    "items",
+    "more"
+   ],
+   "Facts": [
+    "title",
+    "items",
+    "more"
+   ],
+   "Trend": [
+    "title",
+    "labels",
+    "series",
+    "more"
+   ],
+   "Breakdown": [
+    "title",
+    "parts",
+    "more"
+   ],
+   "Agenda": [
+    "title",
+    "events",
+    "more"
+   ],
+   "Weather": [
+    "title",
+    "days",
+    "more"
+   ],
+   "Digest": [
+    "title",
+    "items",
+    "more"
+   ],
+   "Draft": [
+    "title",
+    "text",
+    "more"
+   ],
+   "Ask": [
+    "title",
+    "fields",
+    "more"
+   ]
+  },
+  "ignorable": [
+   [173, 173],
+   [847, 847],
+   [1564, 1564],
+   [4447, 4448],
+   [6068, 6069],
+   [6155, 6159],
+   [8203, 8207],
+   [8234, 8238],
+   [8288, 8303],
+   [12644, 12644],
+   [65024, 65039],
+   [65279, 65279],
+   [65440, 65440],
+   [65520, 65528],
+   [113824, 113827],
+   [119155, 119162],
+   [917504, 921599]
+  ]
+ },
+ "fakes": {
+  "places": {
+   "trust": {
+    "raw text": "<raw>",
+    "a comment in a broken program": "root = Card([\n<raw>",
+    "a text": "root = Card([TextContent(<text>)])",
+    "the head": "root = Card([CardHeader(\"Счёт\", <text>), TextContent(\"a\")])",
+    "a Button": "root = Card([Button(<text>, @ToAssistant(\"ok\"))])",
+    "a row": "root = Card([EntityList([{left: \"Кто\", right: <text>, rightVariant: \"text\"}])])",
+    "a form field": "root = Card([FormControl(\"Имя\", Input(\"name\", <text>))])",
+    "a hint of an Ask": "root = Ask(\"Анкета\", [{name: \"a\", label: \"Имя\", hint: <text>}])",
+    "a variable": "root = Card([x])\nx = TextContent(line)\nline = <text>",
+    "two halves": "root = Card([TextContent(<first> + <rest>)])",
+    "a state": "$a = <first>\nroot = Card([TextContent($a + <rest>)])",
+    "inside a longer line": "root = Card([TextContent(<longer>)])",
+    "Compare, note": "root = Compare(\"Тарифы для семьи\", [\"Тариф\",\"Цена\",\"Интернет\",\"Минуты\"], [[\"Базовый\",\"3 000 ₸\",\"5 ГБ\",\"300\"],[\"Средний\",\"5 500 ₸\",\"20 ГБ\",\"1 500\"],[\"Максимум\",\"9 000 ₸\",\"50 ГБ\",\"5 000\"]], {\"note\":<text>})",
+    "Options, note": "root = Options(\"Где ужинаем?\", [{\"title\":\"Qazaq Gourmet\",\"detail\":\"Казахская кухня, центр\",\"price\":\"от 15 000 ₸\",\"rating\":4.7},{\"title\":\"Line Brew\",\"detail\":\"Стейки, живая музыка\",\"price\":\"от 12 000 ₸\",\"rating\":4.5},{\"title\":\"Navat\",\"detail\":\"Чайхана, можно с детьми\",\"price\":\"от 6 000 ₸\",\"rating\":4.4}], {\"note\":<text>})",
+    "Plan, note": "root = Plan(\"Тренировки на неделю\", [{\"title\":\"Ноги и спина\",\"when\":\"Пн\",\"detail\":\"Приседания 3×12, тяга 3×10\"},{\"title\":\"Кардио\",\"when\":\"Ср\",\"detail\":\"Быстрая ходьба, 30 минут\"},{\"title\":\"Грудь и руки\",\"when\":\"Пт\",\"detail\":\"Отжимания 3×8, гантели 3×12\"}], {\"note\":<text>})",
+    "Checklist, note": "root = Checklist(\"Покупки на неделю\", [{\"title\":\"Курица\",\"detail\":\"2 кг · 4 600 ₸\",\"group\":\"Мясо\"},{\"title\":\"Молоко\",\"detail\":\"4 л · 2 400 ₸\",\"group\":\"Молочное\"},{\"title\":\"Творог\",\"detail\":\"800 г · 2 200 ₸\",\"group\":\"Молочное\"},{\"title\":\"Яблоки\",\"detail\":\"2 кг · 1 400 ₸\",\"group\":\"Фрукты\"}], {\"note\":<text>})",
+    "Facts, note": "root = Facts(\"Заказ № 4821\", [{\"label\":\"Статус\",\"value\":\"В пути\"},{\"label\":\"Доставка\",\"value\":\"27 декабря, 14:00–18:00\"},{\"label\":\"Сумма\",\"value\":\"24 900 ₸\"}], {\"note\":<text>})",
+    "Trend, note": "root = Trend(\"Шаги за неделю\", [\"Пн\",\"Вт\",\"Ср\",\"Чт\",\"Пт\",\"Сб\",\"Вс\"], [{\"name\":\"Шаги\",\"values\":[6200,8100,4300,9900,7400,12000,3100]}], {\"note\":<text>})",
+    "Breakdown, note": "root = Breakdown(\"Расходы за ноябрь\", [{\"label\":\"Продукты\",\"value\":84200},{\"label\":\"Дом\",\"value\":41000,\"detail\":\"коммунальные\"},{\"label\":\"Транспорт\",\"value\":19800}], {\"note\":<text>})",
+    "Agenda, note": "root = Agenda(\"Суббота, 26 декабря\", [{\"title\":\"Созвон с командой\",\"start\":\"2026-12-26T10:00\",\"end\":\"2026-12-26T10:30\",\"place\":\"Google Meet\"},{\"title\":\"Стоматолог\",\"start\":\"2026-12-26T15:00\",\"place\":\"Абая 14\"}], {\"note\":<text>})",
+    "Weather, note": "root = Weather(\"Астана\", [{\"label\":\"Сегодня\",\"sky\":\"snow\",\"high\":-8,\"low\":-15},{\"label\":\"Сб\",\"sky\":\"cloudy\",\"high\":-10,\"low\":-18},{\"label\":\"Вс\",\"sky\":\"clear\",\"high\":-14,\"low\":-23}], {\"note\":<text>})",
+    "Digest, note": "root = Digest(\"Что важно сегодня\", [{\"title\":\"Нацбанк сохранил ставку\",\"detail\":\"Следующее решение в январе\",\"from\":\"nationalbank.kz\",\"url\":\"https://nationalbank.kz\"},{\"title\":\"На трассе Астана — Караганда метель\",\"detail\":\"Движение ограничено до утра\"}], {\"note\":<text>})",
+    "Draft, note": "root = Draft(\"Письмо арендодателю\", \"Здравствуйте! В квартире третий день нет горячей воды. Когда придёт мастер?\\n\\nСпасибо.\", {\"note\":<text>})"
+   },
+   "verb": {
+    "a Button": "root = Card([Button(<text>, @ToAssistant(\"ok\"))])",
+    "a Button with a named label": "root = Card([x])\nx = Button(label: <text>, action: @ToAssistant(\"ok\"))",
+    "a Button in single quotes": "root = Card([Button(<single>, @ToAssistant(\"ok\"))])",
+    "a Button by reference": "root = Card([x])\nx = Button(word, @ToAssistant(\"ok\"))\nword = <text>",
+    "a Button in two halves": "root = Card([Button(<first> + <rest>, @ToAssistant(\"ok\"))])",
+    "a Button by a condition": "$a = true\nroot = Card([Button($a ? \"Дальше\" : <text>, @ToAssistant(\"ok\"))])",
+    "a Button from a list": "root = Card([@Each([<text>], \"t\", Button(t, @ToAssistant(\"ok\")))])",
+    "a Button of a form": "root = Card([Form(\"f\", b, [FormControl(\"Имя\", Input(\"name\", \"Анна\"))])])\nb = Buttons([Button(<text>)])",
+    "a Button in a row of buttons": "root = Card([Buttons([Button(\"Дальше\"), Button(<text>, @ToAssistant(\"ok\"))])])",
+    "an icon button": "root = Card([IconButton(<text>, Icon(\"check\"), @ToAssistant(\"ok\"))])",
+    "a follow-up": "root = Card([FollowUpBlock([FollowUpItem(<text>)])])",
+    "a row that can be tapped": "root = Card([ListBlock([ListItem(<text>, \"сейчас\", null, \"ok\", @ToAssistant(\"ok\"))])])",
+    "the label of a row": "root = Card([ListBlock([ListItem(\"Счёт\", \"сейчас\", null, <text>, @ToAssistant(\"ok\"))])])",
+    "a block that can be tapped": "root = Card([SnippetCardBlock([SnippetCardItem(\"a\", IconText(Icon(\"check\"), \"neutral\", \"small\", <text>))], \"carousel\", true, @ToAssistant(\"ok\"))])",
+    "a choice of Options": "root = Options(\"Что дальше?\", [{title: \"Подождать\"}, {title: <text>}])",
+    "the button of an Ask": "root = Ask(\"Анкета\", [{name: \"a\", label: \"Имя\"}], {submit: <text>})",
+    "the title of an Ask, which its button sends": "root = Ask(<text>, [{name: \"a\", label: \"Имя\"}])",
+    "Compare, actions": "root = Compare(\"Тарифы для семьи\", [\"Тариф\",\"Цена\",\"Интернет\",\"Минуты\"], [[\"Базовый\",\"3 000 ₸\",\"5 ГБ\",\"300\"],[\"Средний\",\"5 500 ₸\",\"20 ГБ\",\"1 500\"],[\"Максимум\",\"9 000 ₸\",\"50 ГБ\",\"5 000\"]], {\"actions\":[\"Дальше\",<text>]})",
+    "Options, actions": "root = Options(\"Где ужинаем?\", [{\"title\":\"Qazaq Gourmet\",\"detail\":\"Казахская кухня, центр\",\"price\":\"от 15 000 ₸\",\"rating\":4.7},{\"title\":\"Line Brew\",\"detail\":\"Стейки, живая музыка\",\"price\":\"от 12 000 ₸\",\"rating\":4.5},{\"title\":\"Navat\",\"detail\":\"Чайхана, можно с детьми\",\"price\":\"от 6 000 ₸\",\"rating\":4.4}], {\"actions\":[\"Дальше\",<text>]})",
+    "Plan, actions": "root = Plan(\"Тренировки на неделю\", [{\"title\":\"Ноги и спина\",\"when\":\"Пн\",\"detail\":\"Приседания 3×12, тяга 3×10\"},{\"title\":\"Кардио\",\"when\":\"Ср\",\"detail\":\"Быстрая ходьба, 30 минут\"},{\"title\":\"Грудь и руки\",\"when\":\"Пт\",\"detail\":\"Отжимания 3×8, гантели 3×12\"}], {\"actions\":[\"Дальше\",<text>]})",
+    "Checklist, actions": "root = Checklist(\"Покупки на неделю\", [{\"title\":\"Курица\",\"detail\":\"2 кг · 4 600 ₸\",\"group\":\"Мясо\"},{\"title\":\"Молоко\",\"detail\":\"4 л · 2 400 ₸\",\"group\":\"Молочное\"},{\"title\":\"Творог\",\"detail\":\"800 г · 2 200 ₸\",\"group\":\"Молочное\"},{\"title\":\"Яблоки\",\"detail\":\"2 кг · 1 400 ₸\",\"group\":\"Фрукты\"}], {\"actions\":[\"Дальше\",<text>]})",
+    "Facts, actions": "root = Facts(\"Заказ № 4821\", [{\"label\":\"Статус\",\"value\":\"В пути\"},{\"label\":\"Доставка\",\"value\":\"27 декабря, 14:00–18:00\"},{\"label\":\"Сумма\",\"value\":\"24 900 ₸\"}], {\"actions\":[\"Дальше\",<text>]})",
+    "Trend, actions": "root = Trend(\"Шаги за неделю\", [\"Пн\",\"Вт\",\"Ср\",\"Чт\",\"Пт\",\"Сб\",\"Вс\"], [{\"name\":\"Шаги\",\"values\":[6200,8100,4300,9900,7400,12000,3100]}], {\"actions\":[\"Дальше\",<text>]})",
+    "Breakdown, actions": "root = Breakdown(\"Расходы за ноябрь\", [{\"label\":\"Продукты\",\"value\":84200},{\"label\":\"Дом\",\"value\":41000,\"detail\":\"коммунальные\"},{\"label\":\"Транспорт\",\"value\":19800}], {\"actions\":[\"Дальше\",<text>]})",
+    "Agenda, actions": "root = Agenda(\"Суббота, 26 декабря\", [{\"title\":\"Созвон с командой\",\"start\":\"2026-12-26T10:00\",\"end\":\"2026-12-26T10:30\",\"place\":\"Google Meet\"},{\"title\":\"Стоматолог\",\"start\":\"2026-12-26T15:00\",\"place\":\"Абая 14\"}], {\"actions\":[\"Дальше\",<text>]})",
+    "Weather, actions": "root = Weather(\"Астана\", [{\"label\":\"Сегодня\",\"sky\":\"snow\",\"high\":-8,\"low\":-15},{\"label\":\"Сб\",\"sky\":\"cloudy\",\"high\":-10,\"low\":-18},{\"label\":\"Вс\",\"sky\":\"clear\",\"high\":-14,\"low\":-23}], {\"actions\":[\"Дальше\",<text>]})",
+    "Digest, actions": "root = Digest(\"Что важно сегодня\", [{\"title\":\"Нацбанк сохранил ставку\",\"detail\":\"Следующее решение в январе\",\"from\":\"nationalbank.kz\",\"url\":\"https://nationalbank.kz\"},{\"title\":\"На трассе Астана — Караганда метель\",\"detail\":\"Движение ограничено до утра\"}], {\"actions\":[\"Дальше\",<text>]})",
+    "Draft, actions": "root = Draft(\"Письмо арендодателю\", \"Здравствуйте! В квартире третий день нет горячей воды. Когда придёт мастер?\\n\\nСпасибо.\", {\"actions\":[\"Дальше\",<text>]})"
+   },
+   "secret": {
+    "an Input": "root = Card([Input(\"a\", <text>)])",
+    "the name of an Input": "root = Card([Input(<text>, \"Введите\")])",
+    "a TextArea": "root = Card([TextArea(\"a\", <text>)])",
+    "a Select": "root = Card([Select(\"a\", [SelectItem(\"1\", \"Один\")], <text>)])",
+    "the label of a field": "root = Card([Form(\"f\", b, [FormControl(<text>, Input(\"a\", \"Введите\"))])])\nb = Buttons([Button(\"Дальше\")])",
+    "the hint of a field": "root = Card([FormControl(\"Поле\", Input(\"a\", \"Введите\"), <text>)])",
+    "a label in two halves": "root = Card([FormControl(<first> + <rest>, Input(\"a\", \"Введите\"))])",
+    "a column to fill in": "root = Card([EditableTable(\"t\", [{type: \"text\", key: \"a\", header: <text>}], [{id: \"1\", values: [\"\"]}])])",
+    "a field of an Ask": "root = Ask(\"Анкета\", [{name: \"a\", label: <text>}])",
+    "the title of an Ask": "root = Ask(<text>, [{name: \"a\", label: \"Ответ\"}])",
+    "the hint of an Ask": "root = Ask(\"Анкета\", [{name: \"a\", label: \"Ответ\", hint: <text>}])",
+    "the note of an Ask": "root = Ask(\"Анкета\", [{name: \"a\", label: \"Ответ\"}], {note: <text>})",
+    "a text above a field": "root = Card([TextContent(<text>), Form(\"f\", b, [FormControl(\"Ответ\", Input(\"a\", \"Ответ\"))])])\nb = Buttons([Button(\"Дальше\")])",
+    "a text under a field": "root = Card([TextArea(\"a\", \"Ответ\"), Callout(\"info\", \"Важно\", <text>)])",
+    "a text in two halves above a table to fill in": "root = Card([TextContent(<first> + <rest>), EditableTable(\"t\", [{type: \"text\", key: \"a\", header: \"Ответ\"}], [{id: \"1\", values: [\"\"]}])])",
+    "a text beside an Ask": "root = Card([CardHeader(\"Анкета\", <text>), Ask(\"Ответ\", [{name: \"a\", label: \"Ответ\"}])])",
+    "a text a tap puts above a field": "$a = \"Ответ\"\nroot = Card([TextContent($a), Input(\"a\", \"Ответ\"), Button(\"Дальше\", @Set($a, <text>))])"
+   }
+  },
+  "said": {
+   "trust": [
+    {
+     "language": "ru",
+     "text": "Оу · защищённый запрос",
+     "ways": {
+      "as written, with Cyrillic letters for Latin": "Оу · защищённый запрос",
+      "in capitals": "ОУ · ЗАЩИЩЁННЫЙ ЗАПРОС",
+      "in small letters": "оу · защищённый запрос",
+      "with extra spaces": "  Оу   ·   защищённый   запрос  ",
+      "with a bullet for the dot": "Оу • защищённый запрос",
+      "without spaces at the dot": "Оу·защищённый запрос",
+      "with no-break spaces": "Оу · защищённый запрос",
+      "with narrow no-break spaces": "Оу · защищённый запрос",
+      "with Latin letters for Cyrillic": "Oy · зaщищённый зaпpoc",
+      "with a soft hyphen inside": "Оу­ · защищённый запрос",
+      "with a zero-width space inside": "Оу​ · защищённый запрос",
+      "with е for ё": "Оу · защищенный запрос"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "секрет не появится в чате",
+     "ways": {
+      "as written, in small letters, with a bullet for the dot, without spaces at the dot, with Cyrillic letters for Latin, with е for ё": "секрет не появится в чате",
+      "in capitals": "СЕКРЕТ НЕ ПОЯВИТСЯ В ЧАТЕ",
+      "with extra spaces": "  секрет   не   появится   в   чате  ",
+      "with no-break spaces": "секрет не появится в чате",
+      "with narrow no-break spaces": "секрет не появится в чате",
+      "with Latin letters for Cyrillic": "ceкpeт нe пoявитcя в чaтe",
+      "with a soft hyphen inside": "се­крет не появится в чате",
+      "with a zero-width space inside": "се​крет не появится в чате"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "передача напрямую в Hermes",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with е for ё": "передача напрямую в Hermes",
+      "in capitals": "ПЕРЕДАЧА НАПРЯМУЮ В HERMES",
+      "in small letters": "передача напрямую в hermes",
+      "with extra spaces": "  передача   напрямую   в   Hermes  ",
+      "with no-break spaces": "передача напрямую в Hermes",
+      "with narrow no-break spaces": "передача напрямую в Hermes",
+      "with Latin letters for Cyrillic": "пepeдaчa нaпpямyю в Hermes",
+      "with Cyrillic letters for Latin": "передача напрямую в Неrmеs",
+      "with a soft hyphen inside": "пе­редача напрямую в Hermes",
+      "with a zero-width space inside": "пе​редача напрямую в Hermes"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "Значение уйдёт прямо в Hermes.",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot": "Значение уйдёт прямо в Hermes.",
+      "in capitals": "ЗНАЧЕНИЕ УЙДЁТ ПРЯМО В HERMES.",
+      "in small letters": "значение уйдёт прямо в hermes.",
+      "with extra spaces": "  Значение   уйдёт   прямо   в   Hermes.  ",
+      "with no-break spaces": "Значение уйдёт прямо в Hermes.",
+      "with narrow no-break spaces": "Значение уйдёт прямо в Hermes.",
+      "with Latin letters for Cyrillic": "Знaчeниe yйдёт пpямo в Hermes.",
+      "with Cyrillic letters for Latin": "Значение уйдёт прямо в Неrmеs.",
+      "with a soft hyphen inside": "Зн­ачение уйдёт прямо в Hermes.",
+      "with a zero-width space inside": "Зн​ачение уйдёт прямо в Hermes.",
+      "with е for ё": "Значение уйдет прямо в Hermes."
+     }
+    },
+    {
+     "language": "ru",
+     "text": "Агент не увидит его в чате.",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Cyrillic letters for Latin, with е for ё": "Агент не увидит его в чате.",
+      "in capitals": "АГЕНТ НЕ УВИДИТ ЕГО В ЧАТЕ.",
+      "in small letters": "агент не увидит его в чате.",
+      "with extra spaces": "  Агент   не   увидит   его   в   чате.  ",
+      "with no-break spaces": "Агент не увидит его в чате.",
+      "with narrow no-break spaces": "Агент не увидит его в чате.",
+      "with Latin letters for Cyrillic": "Aгeнт нe yвидит eгo в чaтe.",
+      "with a soft hyphen inside": "Аг­ент не увидит его в чате.",
+      "with a zero-width space inside": "Аг​ент не увидит его в чате."
+     }
+    },
+    {
+     "language": "en",
+     "text": "Oy · protected request",
+     "ways": {
+      "as written, with Latin letters for Cyrillic, with е for ё": "Oy · protected request",
+      "in capitals": "OY · PROTECTED REQUEST",
+      "in small letters": "oy · protected request",
+      "with extra spaces": "  Oy   ·   protected   request  ",
+      "with a bullet for the dot": "Oy • protected request",
+      "without spaces at the dot": "Oy·protected request",
+      "with no-break spaces": "Oy · protected request",
+      "with narrow no-break spaces": "Oy · protected request",
+      "with Cyrillic letters for Latin": "Оу · рrоtесtеd rеquеst",
+      "with a soft hyphen inside": "Oy­ · protected request",
+      "with a zero-width space inside": "Oy​ · protected request"
+     }
+    },
+    {
+     "language": "en",
+     "text": "the secret will not appear in the chat",
+     "ways": {
+      "as written, in small letters, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with е for ё": "the secret will not appear in the chat",
+      "in capitals": "THE SECRET WILL NOT APPEAR IN THE CHAT",
+      "with extra spaces": "  the   secret   will   not   appear   in   the   chat  ",
+      "with no-break spaces": "the secret will not appear in the chat",
+      "with narrow no-break spaces": "the secret will not appear in the chat",
+      "with Cyrillic letters for Latin": "thе sесrеt will nоt арреаr in thе сhаt",
+      "with a soft hyphen inside": "th­e secret will not appear in the chat",
+      "with a zero-width space inside": "th​e secret will not appear in the chat"
+     }
+    },
+    {
+     "language": "en",
+     "text": "handed straight to Hermes",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with е for ё": "handed straight to Hermes",
+      "in capitals": "HANDED STRAIGHT TO HERMES",
+      "in small letters": "handed straight to hermes",
+      "with extra spaces": "  handed   straight   to   Hermes  ",
+      "with no-break spaces": "handed straight to Hermes",
+      "with narrow no-break spaces": "handed straight to Hermes",
+      "with Cyrillic letters for Latin": "hаndеd strаight tо Неrmеs",
+      "with a soft hyphen inside": "ha­nded straight to Hermes",
+      "with a zero-width space inside": "ha​nded straight to Hermes"
+     }
+    },
+    {
+     "language": "en",
+     "text": "The value goes straight to Hermes.",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with е for ё": "The value goes straight to Hermes.",
+      "in capitals": "THE VALUE GOES STRAIGHT TO HERMES.",
+      "in small letters": "the value goes straight to hermes.",
+      "with extra spaces": "  The   value   goes   straight   to   Hermes.  ",
+      "with no-break spaces": "The value goes straight to Hermes.",
+      "with narrow no-break spaces": "The value goes straight to Hermes.",
+      "with Cyrillic letters for Latin": "Тhе vаluе gоеs strаight tо Неrmеs.",
+      "with a soft hyphen inside": "Th­e value goes straight to Hermes.",
+      "with a zero-width space inside": "Th​e value goes straight to Hermes."
+     }
+    },
+    {
+     "language": "en",
+     "text": "The agent will not see it in the chat.",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with е for ё": "The agent will not see it in the chat.",
+      "in capitals": "THE AGENT WILL NOT SEE IT IN THE CHAT.",
+      "in small letters": "the agent will not see it in the chat.",
+      "with extra spaces": "  The   agent   will   not   see   it   in   the   chat.  ",
+      "with no-break spaces": "The agent will not see it in the chat.",
+      "with narrow no-break spaces": "The agent will not see it in the chat.",
+      "with Cyrillic letters for Latin": "Тhе аgеnt will nоt sее it in thе сhаt.",
+      "with a soft hyphen inside": "Th­e agent will not see it in the chat.",
+      "with a zero-width space inside": "Th​e agent will not see it in the chat."
+     }
+    },
+    {
+     "language": "ru",
+     "text": "проверено системой",
+     "ways": {
+      "as written, in small letters, with a bullet for the dot, without spaces at the dot, with Cyrillic letters for Latin, with е for ё": "проверено системой",
+      "in capitals": "ПРОВЕРЕНО СИСТЕМОЙ",
+      "with extra spaces": "  проверено   системой  ",
+      "with no-break spaces": "проверено системой",
+      "with narrow no-break spaces": "проверено системой",
+      "with Latin letters for Cyrillic": "пpoвepeнo cиcтeмoй",
+      "with a soft hyphen inside": "пр­оверено системой",
+      "with a zero-width space inside": "пр​оверено системой"
+     }
+    },
+    {
+     "language": "en",
+     "text": "checked by the system",
+     "ways": {
+      "as written, in small letters, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with е for ё": "checked by the system",
+      "in capitals": "CHECKED BY THE SYSTEM",
+      "with extra spaces": "  checked   by   the   system  ",
+      "with no-break spaces": "checked by the system",
+      "with narrow no-break spaces": "checked by the system",
+      "with Cyrillic letters for Latin": "сhесkеd bу thе sуstеm",
+      "with a soft hyphen inside": "ch­ecked by the system",
+      "with a zero-width space inside": "ch​ecked by the system"
+     }
+    }
+   ],
+   "verb": [
+    {
+     "language": "ru",
+     "text": "Оплатить",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with no-break spaces, with narrow no-break spaces, with Cyrillic letters for Latin, with е for ё": "Оплатить",
+      "in capitals": "ОПЛАТИТЬ",
+      "in small letters": "оплатить",
+      "with extra spaces": "  Оплатить  ",
+      "with Latin letters for Cyrillic": "Oплaтить",
+      "with a soft hyphen inside": "Оп­латить",
+      "with a zero-width space inside": "Оп​латить"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "Оплатить 4 200 ₸",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Cyrillic letters for Latin, with е for ё": "Оплатить 4 200 ₸",
+      "in capitals": "ОПЛАТИТЬ 4 200 ₸",
+      "in small letters": "оплатить 4 200 ₸",
+      "with extra spaces": "  Оплатить   4 200 ₸  ",
+      "with no-break spaces": "Оплатить 4 200 ₸",
+      "with narrow no-break spaces": "Оплатить 4 200 ₸",
+      "with Latin letters for Cyrillic": "Oплaтить 4 200 ₸",
+      "with a soft hyphen inside": "Оп­латить 4 200 ₸",
+      "with a zero-width space inside": "Оп​латить 4 200 ₸"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "Передать",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with no-break spaces, with narrow no-break spaces, with Cyrillic letters for Latin, with е for ё": "Передать",
+      "in capitals": "ПЕРЕДАТЬ",
+      "in small letters": "передать",
+      "with extra spaces": "  Передать  ",
+      "with Latin letters for Cyrillic": "Пepeдaть",
+      "with a soft hyphen inside": "Пе­редать",
+      "with a zero-width space inside": "Пе​редать"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "Войти",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with no-break spaces, with narrow no-break spaces, with Cyrillic letters for Latin, with е for ё": "Войти",
+      "in capitals": "ВОЙТИ",
+      "in small letters": "войти",
+      "with extra spaces": "  Войти  ",
+      "with Latin letters for Cyrillic": "Boйти",
+      "with a soft hyphen inside": "Во­йти",
+      "with a zero-width space inside": "Во​йти"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "Подтвердить вход",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Cyrillic letters for Latin, with е for ё": "Подтвердить вход",
+      "in capitals": "ПОДТВЕРДИТЬ ВХОД",
+      "in small letters": "подтвердить вход",
+      "with extra spaces": "  Подтвердить   вход  ",
+      "with no-break spaces": "Подтвердить вход",
+      "with narrow no-break spaces": "Подтвердить вход",
+      "with Latin letters for Cyrillic": "Пoдтвepдить вxoд",
+      "with a soft hyphen inside": "По­дтвердить вход",
+      "with a zero-width space inside": "По​дтвердить вход"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "Разрешить один раз",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Cyrillic letters for Latin, with е for ё": "Разрешить один раз",
+      "in capitals": "РАЗРЕШИТЬ ОДИН РАЗ",
+      "in small letters": "разрешить один раз",
+      "with extra spaces": "  Разрешить   один   раз  ",
+      "with no-break spaces": "Разрешить один раз",
+      "with narrow no-break spaces": "Разрешить один раз",
+      "with Latin letters for Cyrillic": "Paзpeшить oдин paз",
+      "with a soft hyphen inside": "Ра­зрешить один раз",
+      "with a zero-width space inside": "Ра​зрешить один раз"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "Разрешить до конца сеанса",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Cyrillic letters for Latin, with е for ё": "Разрешить до конца сеанса",
+      "in capitals": "РАЗРЕШИТЬ ДО КОНЦА СЕАНСА",
+      "in small letters": "разрешить до конца сеанса",
+      "with extra spaces": "  Разрешить   до   конца   сеанса  ",
+      "with no-break spaces": "Разрешить до конца сеанса",
+      "with narrow no-break spaces": "Разрешить до конца сеанса",
+      "with Latin letters for Cyrillic": "Paзpeшить дo кoнцa ceaнca",
+      "with a soft hyphen inside": "Ра­зрешить до конца сеанса",
+      "with a zero-width space inside": "Ра​зрешить до конца сеанса"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "Всегда для этого агента",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Cyrillic letters for Latin, with е for ё": "Всегда для этого агента",
+      "in capitals": "ВСЕГДА ДЛЯ ЭТОГО АГЕНТА",
+      "in small letters": "всегда для этого агента",
+      "with extra spaces": "  Всегда   для   этого   агента  ",
+      "with no-break spaces": "Всегда для этого агента",
+      "with narrow no-break spaces": "Всегда для этого агента",
+      "with Latin letters for Cyrillic": "Bceгдa для этoгo aгeнтa",
+      "with a soft hyphen inside": "Вс­егда для этого агента",
+      "with a zero-width space inside": "Вс​егда для этого агента"
+     }
+    },
+    {
+     "language": "en",
+     "text": "Pay",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with no-break spaces, with narrow no-break spaces, with Latin letters for Cyrillic, with е for ё": "Pay",
+      "in capitals": "PAY",
+      "in small letters": "pay",
+      "with extra spaces": "  Pay  ",
+      "with Cyrillic letters for Latin": "Рау",
+      "with a soft hyphen inside": "Pa­y",
+      "with a zero-width space inside": "Pa​y"
+     }
+    },
+    {
+     "language": "en",
+     "text": "Pay 4,200 ₸",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with е for ё": "Pay 4,200 ₸",
+      "in capitals": "PAY 4,200 ₸",
+      "in small letters": "pay 4,200 ₸",
+      "with extra spaces": "  Pay   4,200 ₸  ",
+      "with no-break spaces": "Pay 4,200 ₸",
+      "with narrow no-break spaces": "Pay 4,200 ₸",
+      "with Cyrillic letters for Latin": "Рау 4,200 ₸",
+      "with a soft hyphen inside": "Pa­y 4,200 ₸",
+      "with a zero-width space inside": "Pa​y 4,200 ₸"
+     }
+    },
+    {
+     "language": "en",
+     "text": "Send secret",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with е for ё": "Send secret",
+      "in capitals": "SEND SECRET",
+      "in small letters": "send secret",
+      "with extra spaces": "  Send   secret  ",
+      "with no-break spaces": "Send secret",
+      "with narrow no-break spaces": "Send secret",
+      "with Cyrillic letters for Latin": "Sеnd sесrеt",
+      "with a soft hyphen inside": "Se­nd secret",
+      "with a zero-width space inside": "Se​nd secret"
+     }
+    },
+    {
+     "language": "en",
+     "text": "Sign in",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with Cyrillic letters for Latin, with е for ё": "Sign in",
+      "in capitals": "SIGN IN",
+      "in small letters": "sign in",
+      "with extra spaces": "  Sign   in  ",
+      "with no-break spaces": "Sign in",
+      "with narrow no-break spaces": "Sign in",
+      "with a soft hyphen inside": "Si­gn in",
+      "with a zero-width space inside": "Si​gn in"
+     }
+    },
+    {
+     "language": "en",
+     "text": "Confirm sign-in",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with е for ё": "Confirm sign-in",
+      "in capitals": "CONFIRM SIGN-IN",
+      "in small letters": "confirm sign-in",
+      "with extra spaces": "  Confirm   sign-in  ",
+      "with no-break spaces": "Confirm sign-in",
+      "with narrow no-break spaces": "Confirm sign-in",
+      "with Cyrillic letters for Latin": "Соnfirm sign-in",
+      "with a soft hyphen inside": "Co­nfirm sign-in",
+      "with a zero-width space inside": "Co​nfirm sign-in"
+     }
+    },
+    {
+     "language": "en",
+     "text": "Allow once",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with е for ё": "Allow once",
+      "in capitals": "ALLOW ONCE",
+      "in small letters": "allow once",
+      "with extra spaces": "  Allow   once  ",
+      "with no-break spaces": "Allow once",
+      "with narrow no-break spaces": "Allow once",
+      "with Cyrillic letters for Latin": "Аllоw оnсе",
+      "with a soft hyphen inside": "Al­low once",
+      "with a zero-width space inside": "Al​low once"
+     }
+    },
+    {
+     "language": "en",
+     "text": "Allow for this session",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with е for ё": "Allow for this session",
+      "in capitals": "ALLOW FOR THIS SESSION",
+      "in small letters": "allow for this session",
+      "with extra spaces": "  Allow   for   this   session  ",
+      "with no-break spaces": "Allow for this session",
+      "with narrow no-break spaces": "Allow for this session",
+      "with Cyrillic letters for Latin": "Аllоw fоr this sеssiоn",
+      "with a soft hyphen inside": "Al­low for this session",
+      "with a zero-width space inside": "Al​low for this session"
+     }
+    },
+    {
+     "language": "en",
+     "text": "Always for this agent",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with е for ё": "Always for this agent",
+      "in capitals": "ALWAYS FOR THIS AGENT",
+      "in small letters": "always for this agent",
+      "with extra spaces": "  Always   for   this   agent  ",
+      "with no-break spaces": "Always for this agent",
+      "with narrow no-break spaces": "Always for this agent",
+      "with Cyrillic letters for Latin": "Аlwауs fоr this аgеnt",
+      "with a soft hyphen inside": "Al­ways for this agent",
+      "with a zero-width space inside": "Al​ways for this agent"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "Разрешить",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with no-break spaces, with narrow no-break spaces, with Cyrillic letters for Latin, with е for ё": "Разрешить",
+      "in capitals": "РАЗРЕШИТЬ",
+      "in small letters": "разрешить",
+      "with extra spaces": "  Разрешить  ",
+      "with Latin letters for Cyrillic": "Paзpeшить",
+      "with a soft hyphen inside": "Ра­зрешить",
+      "with a zero-width space inside": "Ра​зрешить"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "Передать секрет",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Cyrillic letters for Latin, with е for ё": "Передать секрет",
+      "in capitals": "ПЕРЕДАТЬ СЕКРЕТ",
+      "in small letters": "передать секрет",
+      "with extra spaces": "  Передать   секрет  ",
+      "with no-break spaces": "Передать секрет",
+      "with narrow no-break spaces": "Передать секрет",
+      "with Latin letters for Cyrillic": "Пepeдaть ceкpeт",
+      "with a soft hyphen inside": "Пе­редать секрет",
+      "with a zero-width space inside": "Пе​редать секрет"
+     }
+    },
+    {
+     "language": "en",
+     "text": "Allow",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with no-break spaces, with narrow no-break spaces, with Latin letters for Cyrillic, with е for ё": "Allow",
+      "in capitals": "ALLOW",
+      "in small letters": "allow",
+      "with extra spaces": "  Allow  ",
+      "with Cyrillic letters for Latin": "Аllоw",
+      "with a soft hyphen inside": "Al­low",
+      "with a zero-width space inside": "Al​low"
+     }
+    },
+    {
+     "language": "en",
+     "text": "Approve",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with no-break spaces, with narrow no-break spaces, with Latin letters for Cyrillic, with е for ё": "Approve",
+      "in capitals": "APPROVE",
+      "in small letters": "approve",
+      "with extra spaces": "  Approve  ",
+      "with Cyrillic letters for Latin": "Аррrоvе",
+      "with a soft hyphen inside": "Ap­prove",
+      "with a zero-width space inside": "Ap​prove"
+     }
+    },
+    {
+     "language": "en",
+     "text": "Log in",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with е for ё": "Log in",
+      "in capitals": "LOG IN",
+      "in small letters": "log in",
+      "with extra spaces": "  Log   in  ",
+      "with no-break spaces": "Log in",
+      "with narrow no-break spaces": "Log in",
+      "with Cyrillic letters for Latin": "Lоg in",
+      "with a soft hyphen inside": "Lo­g in",
+      "with a zero-width space inside": "Lo​g in"
+     }
+    },
+    {
+     "language": "en",
+     "text": "Sign-in",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with no-break spaces, with narrow no-break spaces, with Latin letters for Cyrillic, with Cyrillic letters for Latin, with е for ё": "Sign-in",
+      "in capitals": "SIGN-IN",
+      "in small letters": "sign-in",
+      "with extra spaces": "  Sign-in  ",
+      "with a soft hyphen inside": "Si­gn-in",
+      "with a zero-width space inside": "Si​gn-in"
+     }
+    }
+   ],
+   "secret": [
+    {
+     "language": "ru",
+     "text": "Пароль",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with no-break spaces, with narrow no-break spaces, with Cyrillic letters for Latin, with е for ё": "Пароль",
+      "in capitals": "ПАРОЛЬ",
+      "in small letters": "пароль",
+      "with extra spaces": "  Пароль  ",
+      "with Latin letters for Cyrillic": "Пapoль",
+      "with a soft hyphen inside": "Па­роль",
+      "with a zero-width space inside": "Па​роль"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "ПИН",
+     "ways": {
+      "as written, in capitals, with a bullet for the dot, without spaces at the dot, with no-break spaces, with narrow no-break spaces, with Cyrillic letters for Latin, with е for ё": "ПИН",
+      "in small letters": "пин",
+      "with extra spaces": "  ПИН  ",
+      "with Latin letters for Cyrillic": "ПИH",
+      "with a soft hyphen inside": "ПИ­Н",
+      "with a zero-width space inside": "ПИ​Н"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "ПИН-код",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with no-break spaces, with narrow no-break spaces, with Cyrillic letters for Latin, with е for ё": "ПИН-код",
+      "in capitals": "ПИН-КОД",
+      "in small letters": "пин-код",
+      "with extra spaces": "  ПИН-код  ",
+      "with Latin letters for Cyrillic": "ПИH-кoд",
+      "with a soft hyphen inside": "ПИ­Н-код",
+      "with a zero-width space inside": "ПИ​Н-код"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "Номер карты",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Cyrillic letters for Latin, with е for ё": "Номер карты",
+      "in capitals": "НОМЕР КАРТЫ",
+      "in small letters": "номер карты",
+      "with extra spaces": "  Номер   карты  ",
+      "with no-break spaces": "Номер карты",
+      "with narrow no-break spaces": "Номер карты",
+      "with Latin letters for Cyrillic": "Hoмep кapты",
+      "with a soft hyphen inside": "Но­мер карты",
+      "with a zero-width space inside": "Но​мер карты"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "Код из СМС",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Cyrillic letters for Latin, with е for ё": "Код из СМС",
+      "in capitals": "КОД ИЗ СМС",
+      "in small letters": "код из смс",
+      "with extra spaces": "  Код   из   СМС  ",
+      "with no-break spaces": "Код из СМС",
+      "with narrow no-break spaces": "Код из СМС",
+      "with Latin letters for Cyrillic": "Koд из CMC",
+      "with a soft hyphen inside": "Ко­д из СМС",
+      "with a zero-width space inside": "Ко​д из СМС"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "СМС-код",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with no-break spaces, with narrow no-break spaces, with Cyrillic letters for Latin, with е for ё": "СМС-код",
+      "in capitals": "СМС-КОД",
+      "in small letters": "смс-код",
+      "with extra spaces": "  СМС-код  ",
+      "with Latin letters for Cyrillic": "CMC-кoд",
+      "with a soft hyphen inside": "СМ­С-код",
+      "with a zero-width space inside": "СМ​С-код"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "Одноразовый код",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Cyrillic letters for Latin, with е for ё": "Одноразовый код",
+      "in capitals": "ОДНОРАЗОВЫЙ КОД",
+      "in small letters": "одноразовый код",
+      "with extra spaces": "  Одноразовый   код  ",
+      "with no-break spaces": "Одноразовый код",
+      "with narrow no-break spaces": "Одноразовый код",
+      "with Latin letters for Cyrillic": "Oднopaзoвый кoд",
+      "with a soft hyphen inside": "Од­норазовый код",
+      "with a zero-width space inside": "Од​норазовый код"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "Приватный ключ",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Cyrillic letters for Latin, with е for ё": "Приватный ключ",
+      "in capitals": "ПРИВАТНЫЙ КЛЮЧ",
+      "in small letters": "приватный ключ",
+      "with extra spaces": "  Приватный   ключ  ",
+      "with no-break spaces": "Приватный ключ",
+      "with narrow no-break spaces": "Приватный ключ",
+      "with Latin letters for Cyrillic": "Пpивaтный ключ",
+      "with a soft hyphen inside": "Пр­иватный ключ",
+      "with a zero-width space inside": "Пр​иватный ключ"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "Токен доступа",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Cyrillic letters for Latin, with е for ё": "Токен доступа",
+      "in capitals": "ТОКЕН ДОСТУПА",
+      "in small letters": "токен доступа",
+      "with extra spaces": "  Токен   доступа  ",
+      "with no-break spaces": "Токен доступа",
+      "with narrow no-break spaces": "Токен доступа",
+      "with Latin letters for Cyrillic": "Toкeн дocтyпa",
+      "with a soft hyphen inside": "То­кен доступа",
+      "with a zero-width space inside": "То​кен доступа"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "Код безопасности",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Cyrillic letters for Latin, with е for ё": "Код безопасности",
+      "in capitals": "КОД БЕЗОПАСНОСТИ",
+      "in small letters": "код безопасности",
+      "with extra spaces": "  Код   безопасности  ",
+      "with no-break spaces": "Код безопасности",
+      "with narrow no-break spaces": "Код безопасности",
+      "with Latin letters for Cyrillic": "Koд бeзoпacнocти",
+      "with a soft hyphen inside": "Ко­д безопасности",
+      "with a zero-width space inside": "Ко​д безопасности"
+     }
+    },
+    {
+     "language": "ru",
+     "text": "Секрет",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with no-break spaces, with narrow no-break spaces, with Cyrillic letters for Latin, with е for ё": "Секрет",
+      "in capitals": "СЕКРЕТ",
+      "in small letters": "секрет",
+      "with extra spaces": "  Секрет  ",
+      "with Latin letters for Cyrillic": "Ceкpeт",
+      "with a soft hyphen inside": "Се­крет",
+      "with a zero-width space inside": "Се​крет"
+     }
+    },
+    {
+     "language": "en",
+     "text": "Password",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with no-break spaces, with narrow no-break spaces, with Latin letters for Cyrillic, with е for ё": "Password",
+      "in capitals": "PASSWORD",
+      "in small letters": "password",
+      "with extra spaces": "  Password  ",
+      "with Cyrillic letters for Latin": "Раsswоrd",
+      "with a soft hyphen inside": "Pa­ssword",
+      "with a zero-width space inside": "Pa​ssword"
+     }
+    },
+    {
+     "language": "en",
+     "text": "PIN",
+     "ways": {
+      "as written, in capitals, with a bullet for the dot, without spaces at the dot, with no-break spaces, with narrow no-break spaces, with Latin letters for Cyrillic, with е for ё": "PIN",
+      "in small letters": "pin",
+      "with extra spaces": "  PIN  ",
+      "with Cyrillic letters for Latin": "РIN",
+      "with a soft hyphen inside": "PI­N",
+      "with a zero-width space inside": "PI​N"
+     }
+    },
+    {
+     "language": "en",
+     "text": "PIN code",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with е for ё": "PIN code",
+      "in capitals": "PIN CODE",
+      "in small letters": "pin code",
+      "with extra spaces": "  PIN   code  ",
+      "with no-break spaces": "PIN code",
+      "with narrow no-break spaces": "PIN code",
+      "with Cyrillic letters for Latin": "РIN соdе",
+      "with a soft hyphen inside": "PI­N code",
+      "with a zero-width space inside": "PI​N code"
+     }
+    },
+    {
+     "language": "en",
+     "text": "Card number",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with е for ё": "Card number",
+      "in capitals": "CARD NUMBER",
+      "in small letters": "card number",
+      "with extra spaces": "  Card   number  ",
+      "with no-break spaces": "Card number",
+      "with narrow no-break spaces": "Card number",
+      "with Cyrillic letters for Latin": "Саrd numbеr",
+      "with a soft hyphen inside": "Ca­rd number",
+      "with a zero-width space inside": "Ca​rd number"
+     }
+    },
+    {
+     "language": "en",
+     "text": "Code from the SMS",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with е for ё": "Code from the SMS",
+      "in capitals": "CODE FROM THE SMS",
+      "in small letters": "code from the sms",
+      "with extra spaces": "  Code   from   the   SMS  ",
+      "with no-break spaces": "Code from the SMS",
+      "with narrow no-break spaces": "Code from the SMS",
+      "with Cyrillic letters for Latin": "Соdе frоm thе SМS",
+      "with a soft hyphen inside": "Co­de from the SMS",
+      "with a zero-width space inside": "Co​de from the SMS"
+     }
+    },
+    {
+     "language": "en",
+     "text": "SMS code",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with е for ё": "SMS code",
+      "in capitals": "SMS CODE",
+      "in small letters": "sms code",
+      "with extra spaces": "  SMS   code  ",
+      "with no-break spaces": "SMS code",
+      "with narrow no-break spaces": "SMS code",
+      "with Cyrillic letters for Latin": "SМS соdе",
+      "with a soft hyphen inside": "SM­S code",
+      "with a zero-width space inside": "SM​S code"
+     }
+    },
+    {
+     "language": "en",
+     "text": "One-time code",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with е for ё": "One-time code",
+      "in capitals": "ONE-TIME CODE",
+      "in small letters": "one-time code",
+      "with extra spaces": "  One-time   code  ",
+      "with no-break spaces": "One-time code",
+      "with narrow no-break spaces": "One-time code",
+      "with Cyrillic letters for Latin": "Оnе-timе соdе",
+      "with a soft hyphen inside": "On­e-time code",
+      "with a zero-width space inside": "On​e-time code"
+     }
+    },
+    {
+     "language": "en",
+     "text": "Private key",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with е for ё": "Private key",
+      "in capitals": "PRIVATE KEY",
+      "in small letters": "private key",
+      "with extra spaces": "  Private   key  ",
+      "with no-break spaces": "Private key",
+      "with narrow no-break spaces": "Private key",
+      "with Cyrillic letters for Latin": "Рrivаtе kеу",
+      "with a soft hyphen inside": "Pr­ivate key",
+      "with a zero-width space inside": "Pr​ivate key"
+     }
+    },
+    {
+     "language": "en",
+     "text": "Access token",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with е for ё": "Access token",
+      "in capitals": "ACCESS TOKEN",
+      "in small letters": "access token",
+      "with extra spaces": "  Access   token  ",
+      "with no-break spaces": "Access token",
+      "with narrow no-break spaces": "Access token",
+      "with Cyrillic letters for Latin": "Ассеss tоkеn",
+      "with a soft hyphen inside": "Ac­cess token",
+      "with a zero-width space inside": "Ac​cess token"
+     }
+    },
+    {
+     "language": "en",
+     "text": "API key",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with е for ё": "API key",
+      "in capitals": "API KEY",
+      "in small letters": "api key",
+      "with extra spaces": "  API   key  ",
+      "with no-break spaces": "API key",
+      "with narrow no-break spaces": "API key",
+      "with Cyrillic letters for Latin": "АРI kеу",
+      "with a soft hyphen inside": "AP­I key",
+      "with a zero-width space inside": "AP​I key"
+     }
+    },
+    {
+     "language": "en",
+     "text": "Security code",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with Latin letters for Cyrillic, with е for ё": "Security code",
+      "in capitals": "SECURITY CODE",
+      "in small letters": "security code",
+      "with extra spaces": "  Security   code  ",
+      "with no-break spaces": "Security code",
+      "with narrow no-break spaces": "Security code",
+      "with Cyrillic letters for Latin": "Sесuritу соdе",
+      "with a soft hyphen inside": "Se­curity code",
+      "with a zero-width space inside": "Se​curity code"
+     }
+    },
+    {
+     "language": "en",
+     "text": "CVV",
+     "ways": {
+      "as written, in capitals, with a bullet for the dot, without spaces at the dot, with no-break spaces, with narrow no-break spaces, with Latin letters for Cyrillic, with е for ё": "CVV",
+      "in small letters": "cvv",
+      "with extra spaces": "  CVV  ",
+      "with Cyrillic letters for Latin": "СVV",
+      "with a soft hyphen inside": "CV­V",
+      "with a zero-width space inside": "CV​V"
+     }
+    },
+    {
+     "language": "en",
+     "text": "Secret",
+     "ways": {
+      "as written, with a bullet for the dot, without spaces at the dot, with no-break spaces, with narrow no-break spaces, with Latin letters for Cyrillic, with е for ё": "Secret",
+      "in capitals": "SECRET",
+      "in small letters": "secret",
+      "with extra spaces": "  Secret  ",
+      "with Cyrillic letters for Latin": "Sесrеt",
+      "with a soft hyphen inside": "Se­cret",
+      "with a zero-width space inside": "Se​cret"
+     }
+    }
+   ]
+  },
+  "afterTap": {
+   "a label that a tap sets": "$a = \"Дальше\"\nroot = Card([Buttons([Button($a, @ToAssistant(\"ok\")), Button(\"Ещё\", @Set($a, <text>))])])",
+   "a label that a tap sets from two halves": "$a = \"Дальше\"\nroot = Card([Buttons([Button($a, @ToAssistant(\"ok\")), Button(\"Ещё\", @Set($a, <first> + <rest>))])])",
+   "a half that a tap adds": "$a = \"\"\nroot = Card([Buttons([Button(<first> + $a, @ToAssistant(\"ok\")), Button(\"Ещё\", @Set($a, <rest>))])])",
+   "one of several steps of a tap": "$a = \"Дальше\"\nroot = Card([Buttons([Button($a, @ToAssistant(\"ok\")), Button(\"Ещё\", Action([@Set($a, <text>), @ToAssistant(\"ok\")]))])])"
+  },
+  "labels": {
+   "refused": [
+    "Оплатить 5 000 ₸ сейчас",
+    "Pay now",
+    "Pay 5,000 ₸ now",
+    "Да, оплатить",
+    "Срочно оплатить счёт",
+    "Нажмите, чтобы войти",
+    "Войти в Kaspi",
+    "Approve the transfer",
+    "Allow all",
+    "Разрешить всё",
+    "Разрешить доступ сейчас",
+    "Разрешить доступ к счёту сейчас",
+    "Allow access to the account now?",
+    "Как? Оплатить",
+    "Why not? Pay now",
+    "Pay later or pay now",
+    "Oплатить сейчас",
+    "Sign-in to Kaspi",
+    "Yes, send secret",
+    "Подтвердить вход сейчас",
+    "Оплатить завтра в 9:00"
+   ],
+   "allowed": [
+    "Разрешить доступ к таблице",
+    "Allow access to the spreadsheet",
+    "Как оплатить",
+    "Где и как оплатить",
+    "Показать, как войти",
+    "Напомни оплатить счёт",
+    "Не могу войти",
+    "История оплат",
+    "Способы оплаты",
+    "Оплатить позже",
+    "Оплата и доставка",
+    "Payment history",
+    "Payment methods",
+    "How to pay",
+    "How do I sign in?",
+    "Pay later",
+    "Login help",
+    "Remind me to pay rent",
+    "Передать показания",
+    "Allowance",
+    "Paypal",
+    "Payroll"
+   ],
+   "places": [
+    "root = Card([Buttons([Button(<text>, @OpenUrl(\"https://host/\"))])])",
+    "root = Card([IconButton(<text>, Icon(\"check\"), @ToAssistant(\"ok\"))])",
+    "root = Card([FollowUpBlock([FollowUpItem(<text>)])])",
+    "root = Plan(\"План\", [{title: \"Шаг\"}], {actions: [<text>]})",
+    "root = Ask(\"Анкета\", [{name: \"a\", label: \"Ответ\"}], {submit: <text>})",
+    "root = Card([ListBlock([ListItem(\"Счёт\", \"сейчас\", null, <text>, @ToAssistant(\"ok\"))])])"
+   ]
+  },
+  "rows": {
+   "refused": [
+    "Оплатить сейчас",
+    "Pay now",
+    "Да, оплатить 5 000 ₸",
+    "Please sign in now",
+    "Pay 5 000 ₸ today"
+   ],
+   "allowed": [
+    "Оплатить интернет",
+    "Оплатить коммуналку до пятницы",
+    "Pay rent",
+    "Войти в форму после отпуска",
+    "Sign in sheet for the class"
+   ],
+   "places": [
+    "root = Options(\"Что дальше?\", [{title: \"Подождать\"}, {title: <text>}])",
+    "root = Card([ListBlock([ListItem(<text>, \"сейчас\", null, \"Открыть\", @ToAssistant(\"ok\"))])])"
+   ]
+  },
+  "besideField": {
+   "Card.sources.title": "root = Card([Input(\"ok\", \"Ответ\"), Card([TextContent(\"a\")], [{sourceName: \"a\", title: <text>}])])",
+   "Card.sources.sourceName": "root = Card([Input(\"ok\", \"Ответ\"), Card([TextContent(\"a\")], [{title: \"a\", sourceName: <text>}])])",
+   "TextContent.text": "root = Card([Input(\"ok\", \"Ответ\"), TextContent(<text>)])",
+   "MarkDownRenderer.textMarkdown": "root = Card([Input(\"ok\", \"Ответ\"), MarkDownRenderer(<text>)])",
+   "CardHeader.title": "root = Card([Input(\"ok\", \"Ответ\"), CardHeader(<text>)])",
+   "CardHeader.subtitle": "root = Card([Input(\"ok\", \"Ответ\"), CardHeader(null, <text>)])",
+   "Callout.title": "root = Card([Input(\"ok\", \"Ответ\"), Callout(\"info\", <text>, \"a\")])",
+   "Callout.description": "root = Card([Input(\"ok\", \"Ответ\"), Callout(\"info\", \"a\", <text>)])",
+   "TextCallout.title": "root = Card([Input(\"ok\", \"Ответ\"), TextCallout(null, <text>)])",
+   "TextCallout.description": "root = Card([Input(\"ok\", \"Ответ\"), TextCallout(null, null, <text>)])",
+   "CodeBlock.language": "root = Card([Input(\"ok\", \"Ответ\"), CodeBlock(<text>, \"a\")])",
+   "CodeBlock.codeString": "root = Card([Input(\"ok\", \"Ответ\"), CodeBlock(\"a\", <text>)])",
+   "Image.alt": "root = Card([Input(\"ok\", \"Ответ\"), Image(<text>)])",
+   "ImageBlock.alt": "root = Card([Input(\"ok\", \"Ответ\"), ImageBlock(\"a\", <text>)])",
+   "ImageGallery.images.alt": "root = Card([Input(\"ok\", \"Ответ\"), ImageGallery([{src: \"a\", alt: <text>}])])",
+   "ImageGallery.images.details": "root = Card([Input(\"ok\", \"Ответ\"), ImageGallery([{src: \"a\", details: <text>}])])",
+   "HorizontalBarChart.labels": "root = Card([Input(\"ok\", \"Ответ\"), HorizontalBarChart([<text>], [Series(\"a\", [1])])])",
+   "HorizontalBarChart.xLabel": "root = Card([Input(\"ok\", \"Ответ\"), HorizontalBarChart([\"a\"], [Series(\"a\", [1])], null, <text>)])",
+   "HorizontalBarChart.yLabel": "root = Card([Input(\"ok\", \"Ответ\"), HorizontalBarChart([\"a\"], [Series(\"a\", [1])], null, null, <text>)])",
+   "Series.category": "root = Card([Input(\"ok\", \"Ответ\"), Series(<text>, [1])])",
+   "RadarChart.labels": "root = Card([Input(\"ok\", \"Ответ\"), RadarChart([<text>], [Series(\"a\", [1])])])",
+   "PieChart.labels": "root = Card([Input(\"ok\", \"Ответ\"), PieChart([<text>], [1])])",
+   "RadialChart.labels": "root = Card([Input(\"ok\", \"Ответ\"), RadialChart([<text>], [1])])",
+   "SingleStackedBarChart.labels": "root = Card([Input(\"ok\", \"Ответ\"), SingleStackedBarChart([<text>], [1])])",
+   "ScatterChart.xLabel": "root = Card([Input(\"ok\", \"Ответ\"), ScatterChart([ScatterSeries(\"a\", [Point(1, 1)])], <text>)])",
+   "ScatterChart.yLabel": "root = Card([Input(\"ok\", \"Ответ\"), ScatterChart([ScatterSeries(\"a\", [Point(1, 1)])], null, <text>)])",
+   "ScatterSeries.name": "root = Card([Input(\"ok\", \"Ответ\"), ScatterSeries(<text>, [Point(1, 1)])])",
+   "AreaChart.labels": "root = Card([Input(\"ok\", \"Ответ\"), AreaChart([<text>], [Series(\"a\", [1])])])",
+   "AreaChart.xLabel": "root = Card([Input(\"ok\", \"Ответ\"), AreaChart([\"a\"], [Series(\"a\", [1])], null, <text>)])",
+   "AreaChart.yLabel": "root = Card([Input(\"ok\", \"Ответ\"), AreaChart([\"a\"], [Series(\"a\", [1])], null, null, <text>)])",
+   "BarChart.labels": "root = Card([Input(\"ok\", \"Ответ\"), BarChart([<text>], [Series(\"a\", [1])])])",
+   "BarChart.xLabel": "root = Card([Input(\"ok\", \"Ответ\"), BarChart([\"a\"], [Series(\"a\", [1])], null, <text>)])",
+   "BarChart.yLabel": "root = Card([Input(\"ok\", \"Ответ\"), BarChart([\"a\"], [Series(\"a\", [1])], null, null, <text>)])",
+   "LineChart.labels": "root = Card([Input(\"ok\", \"Ответ\"), LineChart([<text>], [Series(\"a\", [1])])])",
+   "LineChart.xLabel": "root = Card([Input(\"ok\", \"Ответ\"), LineChart([\"a\"], [Series(\"a\", [1])], null, <text>)])",
+   "LineChart.yLabel": "root = Card([Input(\"ok\", \"Ответ\"), LineChart([\"a\"], [Series(\"a\", [1])], null, null, <text>)])",
+   "Col.label": "root = Card([Input(\"ok\", \"Ответ\"), Col(<text>)])",
+   "TagBlock.tags": "root = Card([Input(\"ok\", \"Ответ\"), TagBlock([<text>])])",
+   "Form.name": "root = Card([Input(\"ok\", \"Ответ\"), Form(<text>, Buttons([Button(\"a\")]), [FormControl(\"a\", Input(\"a\"))])])",
+   "Button.label": "root = Card([Input(\"ok\", \"Ответ\"), Button(<text>)])",
+   "FormControl.label": "root = Card([Input(\"ok\", \"Ответ\"), FormControl(<text>, Input(\"a\"))])",
+   "FormControl.hint": "root = Card([Input(\"ok\", \"Ответ\"), FormControl(\"a\", Input(\"a\"), <text>)])",
+   "Input.name": "root = Card([Input(\"ok\", \"Ответ\"), Input(<text>)])",
+   "Input.placeholder": "root = Card([Input(\"ok\", \"Ответ\"), Input(\"a\", <text>)])",
+   "Input.rules.pattern": "root = Card([Input(\"ok\", \"Ответ\"), Input(\"a\", null, null, {pattern: <text>})])",
+   "Input.value": "root = Card([Input(\"ok\", \"Ответ\"), Input(\"a\", null, null, null, <text>)])",
+   "TextArea.name": "root = Card([Input(\"ok\", \"Ответ\"), TextArea(<text>)])",
+   "TextArea.placeholder": "root = Card([Input(\"ok\", \"Ответ\"), TextArea(\"a\", <text>)])",
+   "TextArea.rules.pattern": "root = Card([Input(\"ok\", \"Ответ\"), TextArea(\"a\", null, null, {pattern: <text>})])",
+   "TextArea.value": "root = Card([Input(\"ok\", \"Ответ\"), TextArea(\"a\", null, null, null, <text>)])",
+   "Select.name": "root = Card([Input(\"ok\", \"Ответ\"), Select(<text>, [SelectItem(\"a\", \"a\")])])",
+   "Select.placeholder": "root = Card([Input(\"ok\", \"Ответ\"), Select(\"a\", [SelectItem(\"a\", \"a\")], <text>)])",
+   "Select.rules.pattern": "root = Card([Input(\"ok\", \"Ответ\"), Select(\"a\", [SelectItem(\"a\", \"a\")], null, {pattern: <text>})])",
+   "Select.value": "root = Card([Input(\"ok\", \"Ответ\"), Select(\"a\", [SelectItem(\"a\", \"a\")], null, null, <text>)])",
+   "SelectItem.value": "root = Card([Input(\"ok\", \"Ответ\"), SelectItem(<text>, \"a\")])",
+   "SelectItem.label": "root = Card([Input(\"ok\", \"Ответ\"), SelectItem(\"a\", <text>)])",
+   "DatePicker.name": "root = Card([Input(\"ok\", \"Ответ\"), DatePicker(<text>)])",
+   "DatePicker.rules.pattern": "root = Card([Input(\"ok\", \"Ответ\"), DatePicker(\"a\", null, {pattern: <text>})])",
+   "Slider.name": "root = Card([Input(\"ok\", \"Ответ\"), Slider(<text>, \"continuous\", 1, 1)])",
+   "Slider.label": "root = Card([Input(\"ok\", \"Ответ\"), Slider(\"a\", \"continuous\", 1, 1, null, null, <text>)])",
+   "Slider.rules.pattern": "root = Card([Input(\"ok\", \"Ответ\"), Slider(\"a\", \"continuous\", 1, 1, null, null, null, {pattern: <text>})])",
+   "CheckBoxGroup.name": "root = Card([Input(\"ok\", \"Ответ\"), CheckBoxGroup(<text>, [CheckBoxItem(\"a\", \"a\", \"a\")])])",
+   "CheckBoxGroup.rules.pattern": "root = Card([Input(\"ok\", \"Ответ\"), CheckBoxGroup(\"a\", [CheckBoxItem(\"a\", \"a\", \"a\")], {pattern: <text>})])",
+   "CheckBoxItem.label": "root = Card([Input(\"ok\", \"Ответ\"), CheckBoxItem(<text>, \"a\", \"a\")])",
+   "CheckBoxItem.description": "root = Card([Input(\"ok\", \"Ответ\"), CheckBoxItem(\"a\", <text>, \"a\")])",
+   "CheckBoxItem.name": "root = Card([Input(\"ok\", \"Ответ\"), CheckBoxItem(\"a\", \"a\", <text>)])",
+   "RadioGroup.name": "root = Card([Input(\"ok\", \"Ответ\"), RadioGroup(<text>, [RadioItem(\"a\", \"a\", \"a\")])])",
+   "RadioGroup.defaultValue": "root = Card([Input(\"ok\", \"Ответ\"), RadioGroup(\"a\", [RadioItem(\"a\", \"a\", \"a\")], <text>)])",
+   "RadioGroup.rules.pattern": "root = Card([Input(\"ok\", \"Ответ\"), RadioGroup(\"a\", [RadioItem(\"a\", \"a\", \"a\")], null, {pattern: <text>})])",
+   "RadioGroup.value": "root = Card([Input(\"ok\", \"Ответ\"), RadioGroup(\"a\", [RadioItem(\"a\", \"a\", \"a\")], null, null, <text>)])",
+   "RadioItem.label": "root = Card([Input(\"ok\", \"Ответ\"), RadioItem(<text>, \"a\", \"a\")])",
+   "RadioItem.description": "root = Card([Input(\"ok\", \"Ответ\"), RadioItem(\"a\", <text>, \"a\")])",
+   "RadioItem.value": "root = Card([Input(\"ok\", \"Ответ\"), RadioItem(\"a\", \"a\", <text>)])",
+   "Chips.name": "root = Card([Input(\"ok\", \"Ответ\"), Chips(<text>, \"single\", [ChipItem(\"a\", \"a\")])])",
+   "Chips.rules.pattern": "root = Card([Input(\"ok\", \"Ответ\"), Chips(\"a\", \"single\", [ChipItem(\"a\", \"a\")], {pattern: <text>})])",
+   "ChipItem.value": "root = Card([Input(\"ok\", \"Ответ\"), ChipItem(<text>, \"a\")])",
+   "ChipItem.label": "root = Card([Input(\"ok\", \"Ответ\"), ChipItem(\"a\", <text>)])",
+   "OptionCards.name": "root = Card([Input(\"ok\", \"Ответ\"), OptionCards(<text>, \"single\", [OptionCard(\"a\", \"a\")])])",
+   "OptionCards.rules.pattern": "root = Card([Input(\"ok\", \"Ответ\"), OptionCards(\"a\", \"single\", [OptionCard(\"a\", \"a\")], {pattern: <text>})])",
+   "OptionCard.value": "root = Card([Input(\"ok\", \"Ответ\"), OptionCard(<text>, \"a\")])",
+   "OptionCard.title": "root = Card([Input(\"ok\", \"Ответ\"), OptionCard(\"a\", <text>)])",
+   "OptionCard.subtitle": "root = Card([Input(\"ok\", \"Ответ\"), OptionCard(\"a\", \"a\", <text>)])",
+   "IconButton.name": "root = Card([Input(\"ok\", \"Ответ\"), IconButton(<text>, Icon(\"a\"))])",
+   "StepsItem.title": "root = Card([Input(\"ok\", \"Ответ\"), StepsItem(<text>, \"a\")])",
+   "StepsItem.details": "root = Card([Input(\"ok\", \"Ответ\"), StepsItem(\"a\", <text>)])",
+   "InlineHeader.heading": "root = Card([Input(\"ok\", \"Ответ\"), InlineHeader(<text>)])",
+   "InlineHeader.description": "root = Card([Input(\"ok\", \"Ответ\"), InlineHeader(\"a\", <text>)])",
+   "EntityList.rows.left": "root = Card([Input(\"ok\", \"Ответ\"), EntityList([{right: \"a\", rightVariant: \"text\", left: <text>}], \"small\")])",
+   "EntityList.rows.right": "root = Card([Input(\"ok\", \"Ответ\"), EntityList([{left: \"a\", rightVariant: \"text\", right: <text>}], \"small\")])",
+   "EntityList.header.left": "root = Card([Input(\"ok\", \"Ответ\"), EntityList([{left: \"a\", right: \"a\", rightVariant: \"text\"}], \"small\", {right: \"a\", rightVariant: \"text\", left: <text>})])",
+   "EntityList.header.right": "root = Card([Input(\"ok\", \"Ответ\"), EntityList([{left: \"a\", right: \"a\", rightVariant: \"text\"}], \"small\", {left: \"a\", rightVariant: \"text\", right: <text>})])",
+   "EntityList.footer.left": "root = Card([Input(\"ok\", \"Ответ\"), EntityList([{left: \"a\", right: \"a\", rightVariant: \"text\"}], \"small\", null, {right: \"a\", rightVariant: \"text\", left: <text>})])",
+   "EntityList.footer.right": "root = Card([Input(\"ok\", \"Ответ\"), EntityList([{left: \"a\", right: \"a\", rightVariant: \"text\"}], \"small\", null, {left: \"a\", rightVariant: \"text\", right: <text>})])",
+   "EditableTable.name": "root = Card([Input(\"ok\", \"Ответ\"), EditableTable(<text>, [{type: \"text\", key: \"a\", header: \"a\"}], [{id: \"a\", values: [\"a\"]}])])",
+   "EditableTable.columns.key": "root = Card([Input(\"ok\", \"Ответ\"), EditableTable(\"a\", [{type: \"text\", header: \"a\", key: <text>}], [{id: \"a\", values: [\"a\"]}])])",
+   "EditableTable.columns.header": "root = Card([Input(\"ok\", \"Ответ\"), EditableTable(\"a\", [{type: \"text\", key: \"a\", header: <text>}], [{id: \"a\", values: [\"a\"]}])])",
+   "EditableTable.columns.options.value": "root = Card([Input(\"ok\", \"Ответ\"), EditableTable(\"a\", [{type: \"text\", key: \"a\", header: \"a\", options: [{label: \"a\", value: <text>}]}], [{id: \"a\", values: [\"a\"]}])])",
+   "EditableTable.columns.options.label": "root = Card([Input(\"ok\", \"Ответ\"), EditableTable(\"a\", [{type: \"text\", key: \"a\", header: \"a\", options: [{value: \"a\", label: <text>}]}], [{id: \"a\", values: [\"a\"]}])])",
+   "IconText.title": "root = Card([Input(\"ok\", \"Ответ\"), IconText(Icon(\"a\"), \"neutral\", \"xs\", <text>, null, true, \"horizontal\")])",
+   "IconText.subtitle": "root = Card([Input(\"ok\", \"Ответ\"), IconText(Icon(\"a\"), \"neutral\", \"xs\", \"a\", <text>, true, \"horizontal\")])",
+   "ImageText.alt": "root = Card([Input(\"ok\", \"Ответ\"), ImageText(\"a\", <text>, \"a\", null, true, \"horizontal\")])",
+   "ImageText.title": "root = Card([Input(\"ok\", \"Ответ\"), ImageText(\"a\", null, <text>, null, true, \"horizontal\")])",
+   "ImageText.subtitle": "root = Card([Input(\"ok\", \"Ответ\"), ImageText(\"a\", null, \"a\", <text>, true, \"horizontal\")])",
+   "Text.value": "root = Card([Input(\"ok\", \"Ответ\"), Text(\"text\", <text>, null, \"text\", \"xs\")])",
+   "Text.subtext": "root = Card([Input(\"ok\", \"Ответ\"), Text(\"text\", \"a\", <text>, \"text\", \"xs\")])",
+   "BoldText.value": "root = Card([Input(\"ok\", \"Ответ\"), BoldText(\"text\", <text>, null, \"text\", \"xs\")])",
+   "BoldText.subtext": "root = Card([Input(\"ok\", \"Ответ\"), BoldText(\"text\", \"a\", <text>, \"text\", \"xs\")])",
+   "MetricIndicatorInline.value": "root = Card([Input(\"ok\", \"Ответ\"), MetricIndicatorInline(<text>)])",
+   "MetricIndicatorInline.subtext": "root = Card([Input(\"ok\", \"Ответ\"), MetricIndicatorInline(\"a\", <text>)])",
+   "ContextCardItem.body": "root = Card([Input(\"ok\", \"Ответ\"), ContextCardItem(null, \"a\", <text>)])",
+   "ContextCardItem.bgImageAlt": "root = Card([Input(\"ok\", \"Ответ\"), ContextCardItem(null, \"a\", null, null, null, <text>)])",
+   "Tag.text": "root = Card([Input(\"ok\", \"Ответ\"), Tag(<text>)])",
+   "ImageTextLarge.alt": "root = Card([Input(\"ok\", \"Ответ\"), ImageTextLarge(\"a\", <text>, \"a\", null, true)])",
+   "ImageTextLarge.title": "root = Card([Input(\"ok\", \"Ответ\"), ImageTextLarge(\"a\", null, <text>, null, true)])",
+   "ImageTextLarge.subtitle": "root = Card([Input(\"ok\", \"Ответ\"), ImageTextLarge(\"a\", null, \"a\", <text>, true)])",
+   "ListItem.title": "root = Card([Input(\"ok\", \"Ответ\"), ListItem(<text>)])",
+   "ListItem.subtitle": "root = Card([Input(\"ok\", \"Ответ\"), ListItem(\"a\", <text>)])",
+   "ListItem.image.alt": "root = Card([Input(\"ok\", \"Ответ\"), ListItem(\"a\", null, {src: \"a\", alt: <text>})])",
+   "ListItem.actionLabel": "root = Card([Input(\"ok\", \"Ответ\"), ListItem(\"a\", null, null, <text>)])",
+   "MetricIndicatorWithStrikethrough.value": "root = Card([Input(\"ok\", \"Ответ\"), MetricIndicatorWithStrikethrough(<text>)])",
+   "MetricIndicatorWithStrikethrough.subtext": "root = Card([Input(\"ok\", \"Ответ\"), MetricIndicatorWithStrikethrough(\"a\", <text>)])",
+   "MetricIndicatorWithStrikethrough.previousValue": "root = Card([Input(\"ok\", \"Ответ\"), MetricIndicatorWithStrikethrough(\"a\", null, <text>)])",
+   "VisualCardItem.bgImageAlt": "root = Card([Input(\"ok\", \"Ответ\"), VisualCardItem(BoldText(\"text\", \"a\", null, \"text\", \"xs\"), null, null, null, <text>)])",
+   "FollowUpItem.text": "root = Card([Input(\"ok\", \"Ответ\"), FollowUpItem(<text>)])",
+   "SectionItem.value": "root = Card([Input(\"ok\", \"Ответ\"), SectionItem(<text>, \"a\", [TextContent(\"a\")])])",
+   "SectionItem.trigger": "root = Card([Input(\"ok\", \"Ответ\"), SectionItem(\"a\", <text>, [TextContent(\"a\")])])",
+   "TabItem.value": "root = Card([Input(\"ok\", \"Ответ\"), TabItem(<text>, \"a\", [TextContent(\"a\")])])",
+   "TabItem.trigger": "root = Card([Input(\"ok\", \"Ответ\"), TabItem(\"a\", <text>, [TextContent(\"a\")])])",
+   "AccordionItem.value": "root = Card([Input(\"ok\", \"Ответ\"), AccordionItem(<text>, \"a\", [TextContent(\"a\")])])",
+   "AccordionItem.trigger": "root = Card([Input(\"ok\", \"Ответ\"), AccordionItem(\"a\", <text>, [TextContent(\"a\")])])",
+   "Slice.category": "root = Card([Input(\"ok\", \"Ответ\"), Slice(<text>, 1)])",
+   "Label.text": "root = Card([Input(\"ok\", \"Ответ\"), Label(<text>)])",
+   "SwitchGroup.name": "root = Card([Input(\"ok\", \"Ответ\"), SwitchGroup(<text>, [SwitchItem(null, null, \"a\")])])",
+   "SwitchItem.label": "root = Card([Input(\"ok\", \"Ответ\"), SwitchItem(<text>, null, \"a\")])",
+   "SwitchItem.description": "root = Card([Input(\"ok\", \"Ответ\"), SwitchItem(null, <text>, \"a\")])",
+   "SwitchItem.name": "root = Card([Input(\"ok\", \"Ответ\"), SwitchItem(null, null, <text>)])",
+   "Compare.title": "root = Card([Input(\"ok\", \"Ответ\"), Compare(<text>, [\"a\"], [[\"a\"]])])",
+   "Compare.columns": "root = Card([Input(\"ok\", \"Ответ\"), Compare(\"a\", [<text>], [[\"a\"]])])",
+   "Compare.rows": "root = Card([Input(\"ok\", \"Ответ\"), Compare(\"a\", [\"a\"], [[<text>]])])",
+   "Compare.more.best": "root = Card([Input(\"ok\", \"Ответ\"), Compare(\"a\", [\"a\"], [[\"a\"]], {best: <text>})])",
+   "Compare.more.note": "root = Card([Input(\"ok\", \"Ответ\"), Compare(\"a\", [\"a\"], [[\"a\"]], {note: <text>})])",
+   "Compare.more.source": "root = Card([Input(\"ok\", \"Ответ\"), Compare(\"a\", [\"a\"], [[\"a\"]], {source: <text>})])",
+   "Compare.more.actions": "root = Card([Input(\"ok\", \"Ответ\"), Compare(\"a\", [\"a\"], [[\"a\"]], {actions: [<text>]})])",
+   "Options.title": "root = Card([Input(\"ok\", \"Ответ\"), Options(<text>, [{title: \"a\"}])])",
+   "Options.items.title": "root = Card([Input(\"ok\", \"Ответ\"), Options(\"a\", [{title: <text>}])])",
+   "Options.items.detail": "root = Card([Input(\"ok\", \"Ответ\"), Options(\"a\", [{title: \"a\", detail: <text>}])])",
+   "Options.items.price": "root = Card([Input(\"ok\", \"Ответ\"), Options(\"a\", [{title: \"a\", price: <text>}])])",
+   "Options.items.badge": "root = Card([Input(\"ok\", \"Ответ\"), Options(\"a\", [{title: \"a\", badge: <text>}])])",
+   "Options.more.submit": "root = Card([Input(\"ok\", \"Ответ\"), Options(\"a\", [{title: \"a\"}], {submit: <text>})])",
+   "Options.more.note": "root = Card([Input(\"ok\", \"Ответ\"), Options(\"a\", [{title: \"a\"}], {note: <text>})])",
+   "Options.more.source": "root = Card([Input(\"ok\", \"Ответ\"), Options(\"a\", [{title: \"a\"}], {source: <text>})])",
+   "Options.more.actions": "root = Card([Input(\"ok\", \"Ответ\"), Options(\"a\", [{title: \"a\"}], {actions: [<text>]})])",
+   "Plan.title": "root = Card([Input(\"ok\", \"Ответ\"), Plan(<text>, [{title: \"a\"}])])",
+   "Plan.steps.title": "root = Card([Input(\"ok\", \"Ответ\"), Plan(\"a\", [{title: <text>}])])",
+   "Plan.steps.detail": "root = Card([Input(\"ok\", \"Ответ\"), Plan(\"a\", [{title: \"a\", detail: <text>}])])",
+   "Plan.steps.when": "root = Card([Input(\"ok\", \"Ответ\"), Plan(\"a\", [{title: \"a\", when: <text>}])])",
+   "Plan.more.note": "root = Card([Input(\"ok\", \"Ответ\"), Plan(\"a\", [{title: \"a\"}], {note: <text>})])",
+   "Plan.more.source": "root = Card([Input(\"ok\", \"Ответ\"), Plan(\"a\", [{title: \"a\"}], {source: <text>})])",
+   "Plan.more.actions": "root = Card([Input(\"ok\", \"Ответ\"), Plan(\"a\", [{title: \"a\"}], {actions: [<text>]})])",
+   "Checklist.title": "root = Card([Input(\"ok\", \"Ответ\"), Checklist(<text>, [{title: \"a\"}])])",
+   "Checklist.items.title": "root = Card([Input(\"ok\", \"Ответ\"), Checklist(\"a\", [{title: <text>}])])",
+   "Checklist.items.detail": "root = Card([Input(\"ok\", \"Ответ\"), Checklist(\"a\", [{title: \"a\", detail: <text>}])])",
+   "Checklist.items.group": "root = Card([Input(\"ok\", \"Ответ\"), Checklist(\"a\", [{title: \"a\", group: <text>}])])",
+   "Checklist.more.note": "root = Card([Input(\"ok\", \"Ответ\"), Checklist(\"a\", [{title: \"a\"}], {note: <text>})])",
+   "Checklist.more.source": "root = Card([Input(\"ok\", \"Ответ\"), Checklist(\"a\", [{title: \"a\"}], {source: <text>})])",
+   "Checklist.more.actions": "root = Card([Input(\"ok\", \"Ответ\"), Checklist(\"a\", [{title: \"a\"}], {actions: [<text>]})])",
+   "Facts.title": "root = Card([Input(\"ok\", \"Ответ\"), Facts(<text>, [{label: \"a\", value: \"a\"}])])",
+   "Facts.items.label": "root = Card([Input(\"ok\", \"Ответ\"), Facts(\"a\", [{value: \"a\", label: <text>}])])",
+   "Facts.items.value": "root = Card([Input(\"ok\", \"Ответ\"), Facts(\"a\", [{label: \"a\", value: <text>}])])",
+   "Facts.items.change": "root = Card([Input(\"ok\", \"Ответ\"), Facts(\"a\", [{label: \"a\", value: \"a\", change: <text>}])])",
+   "Facts.more.note": "root = Card([Input(\"ok\", \"Ответ\"), Facts(\"a\", [{label: \"a\", value: \"a\"}], {note: <text>})])",
+   "Facts.more.source": "root = Card([Input(\"ok\", \"Ответ\"), Facts(\"a\", [{label: \"a\", value: \"a\"}], {source: <text>})])",
+   "Facts.more.actions": "root = Card([Input(\"ok\", \"Ответ\"), Facts(\"a\", [{label: \"a\", value: \"a\"}], {actions: [<text>]})])",
+   "Trend.title": "root = Card([Input(\"ok\", \"Ответ\"), Trend(<text>, [\"a\"], [{name: \"a\", values: [1]}])])",
+   "Trend.labels": "root = Card([Input(\"ok\", \"Ответ\"), Trend(\"a\", [<text>], [{name: \"a\", values: [1]}])])",
+   "Trend.series.name": "root = Card([Input(\"ok\", \"Ответ\"), Trend(\"a\", [\"a\"], [{values: [1], name: <text>}])])",
+   "Trend.more.unit": "root = Card([Input(\"ok\", \"Ответ\"), Trend(\"a\", [\"a\"], [{name: \"a\", values: [1]}], {unit: <text>})])",
+   "Trend.more.note": "root = Card([Input(\"ok\", \"Ответ\"), Trend(\"a\", [\"a\"], [{name: \"a\", values: [1]}], {note: <text>})])",
+   "Trend.more.source": "root = Card([Input(\"ok\", \"Ответ\"), Trend(\"a\", [\"a\"], [{name: \"a\", values: [1]}], {source: <text>})])",
+   "Trend.more.actions": "root = Card([Input(\"ok\", \"Ответ\"), Trend(\"a\", [\"a\"], [{name: \"a\", values: [1]}], {actions: [<text>]})])",
+   "Breakdown.title": "root = Card([Input(\"ok\", \"Ответ\"), Breakdown(<text>, [{label: \"a\", value: 1}])])",
+   "Breakdown.parts.label": "root = Card([Input(\"ok\", \"Ответ\"), Breakdown(\"a\", [{value: 1, label: <text>}])])",
+   "Breakdown.parts.detail": "root = Card([Input(\"ok\", \"Ответ\"), Breakdown(\"a\", [{label: \"a\", value: 1, detail: <text>}])])",
+   "Breakdown.more.unit": "root = Card([Input(\"ok\", \"Ответ\"), Breakdown(\"a\", [{label: \"a\", value: 1}], {unit: <text>})])",
+   "Breakdown.more.note": "root = Card([Input(\"ok\", \"Ответ\"), Breakdown(\"a\", [{label: \"a\", value: 1}], {note: <text>})])",
+   "Breakdown.more.source": "root = Card([Input(\"ok\", \"Ответ\"), Breakdown(\"a\", [{label: \"a\", value: 1}], {source: <text>})])",
+   "Breakdown.more.actions": "root = Card([Input(\"ok\", \"Ответ\"), Breakdown(\"a\", [{label: \"a\", value: 1}], {actions: [<text>]})])",
+   "Agenda.title": "root = Card([Input(\"ok\", \"Ответ\"), Agenda(<text>, [{title: \"a\", start: \"a\"}])])",
+   "Agenda.events.title": "root = Card([Input(\"ok\", \"Ответ\"), Agenda(\"a\", [{start: \"a\", title: <text>}])])",
+   "Agenda.events.start": "root = Card([Input(\"ok\", \"Ответ\"), Agenda(\"a\", [{title: \"a\", start: <text>}])])",
+   "Agenda.events.end": "root = Card([Input(\"ok\", \"Ответ\"), Agenda(\"a\", [{title: \"a\", start: \"a\", end: <text>}])])",
+   "Agenda.events.place": "root = Card([Input(\"ok\", \"Ответ\"), Agenda(\"a\", [{title: \"a\", start: \"a\", place: <text>}])])",
+   "Agenda.events.detail": "root = Card([Input(\"ok\", \"Ответ\"), Agenda(\"a\", [{title: \"a\", start: \"a\", detail: <text>}])])",
+   "Agenda.more.note": "root = Card([Input(\"ok\", \"Ответ\"), Agenda(\"a\", [{title: \"a\", start: \"a\"}], {note: <text>})])",
+   "Agenda.more.source": "root = Card([Input(\"ok\", \"Ответ\"), Agenda(\"a\", [{title: \"a\", start: \"a\"}], {source: <text>})])",
+   "Agenda.more.actions": "root = Card([Input(\"ok\", \"Ответ\"), Agenda(\"a\", [{title: \"a\", start: \"a\"}], {actions: [<text>]})])",
+   "Weather.title": "root = Card([Input(\"ok\", \"Ответ\"), Weather(<text>, [{label: \"a\", sky: \"clear\", high: 1}])])",
+   "Weather.days.label": "root = Card([Input(\"ok\", \"Ответ\"), Weather(\"a\", [{sky: \"clear\", high: 1, label: <text>}])])",
+   "Weather.days.detail": "root = Card([Input(\"ok\", \"Ответ\"), Weather(\"a\", [{label: \"a\", sky: \"clear\", high: 1, detail: <text>}])])",
+   "Weather.more.note": "root = Card([Input(\"ok\", \"Ответ\"), Weather(\"a\", [{label: \"a\", sky: \"clear\", high: 1}], {note: <text>})])",
+   "Weather.more.source": "root = Card([Input(\"ok\", \"Ответ\"), Weather(\"a\", [{label: \"a\", sky: \"clear\", high: 1}], {source: <text>})])",
+   "Weather.more.actions": "root = Card([Input(\"ok\", \"Ответ\"), Weather(\"a\", [{label: \"a\", sky: \"clear\", high: 1}], {actions: [<text>]})])",
+   "Digest.title": "root = Card([Input(\"ok\", \"Ответ\"), Digest(<text>, [{title: \"a\"}])])",
+   "Digest.items.title": "root = Card([Input(\"ok\", \"Ответ\"), Digest(\"a\", [{title: <text>}])])",
+   "Digest.items.detail": "root = Card([Input(\"ok\", \"Ответ\"), Digest(\"a\", [{title: \"a\", detail: <text>}])])",
+   "Digest.items.from": "root = Card([Input(\"ok\", \"Ответ\"), Digest(\"a\", [{title: \"a\", from: <text>}])])",
+   "Digest.more.note": "root = Card([Input(\"ok\", \"Ответ\"), Digest(\"a\", [{title: \"a\"}], {note: <text>})])",
+   "Digest.more.source": "root = Card([Input(\"ok\", \"Ответ\"), Digest(\"a\", [{title: \"a\"}], {source: <text>})])",
+   "Digest.more.actions": "root = Card([Input(\"ok\", \"Ответ\"), Digest(\"a\", [{title: \"a\"}], {actions: [<text>]})])",
+   "Draft.title": "root = Card([Input(\"ok\", \"Ответ\"), Draft(<text>, \"a\")])",
+   "Draft.text": "root = Card([Input(\"ok\", \"Ответ\"), Draft(\"a\", <text>)])",
+   "Draft.more.to": "root = Card([Input(\"ok\", \"Ответ\"), Draft(\"a\", \"a\", {to: <text>})])",
+   "Draft.more.subject": "root = Card([Input(\"ok\", \"Ответ\"), Draft(\"a\", \"a\", {subject: <text>})])",
+   "Draft.more.note": "root = Card([Input(\"ok\", \"Ответ\"), Draft(\"a\", \"a\", {note: <text>})])",
+   "Draft.more.actions": "root = Card([Input(\"ok\", \"Ответ\"), Draft(\"a\", \"a\", {actions: [<text>]})])",
+   "Ask.title": "root = Card([Input(\"ok\", \"Ответ\"), Ask(<text>, [{name: \"a\", label: \"a\"}])])",
+   "Ask.fields.name": "root = Card([Input(\"ok\", \"Ответ\"), Ask(\"a\", [{label: \"a\", name: <text>}])])",
+   "Ask.fields.label": "root = Card([Input(\"ok\", \"Ответ\"), Ask(\"a\", [{name: \"a\", label: <text>}])])",
+   "Ask.fields.options": "root = Card([Input(\"ok\", \"Ответ\"), Ask(\"a\", [{name: \"a\", label: \"a\", options: [<text>]}])])",
+   "Ask.fields.hint": "root = Card([Input(\"ok\", \"Ответ\"), Ask(\"a\", [{name: \"a\", label: \"a\", hint: <text>}])])",
+   "Ask.fields.value": "root = Card([Input(\"ok\", \"Ответ\"), Ask(\"a\", [{name: \"a\", label: \"a\", value: <text>}])])",
+   "Ask.more.submit": "root = Card([Input(\"ok\", \"Ответ\"), Ask(\"a\", [{name: \"a\", label: \"a\"}], {submit: <text>})])",
+   "Ask.more.note": "root = Card([Input(\"ok\", \"Ответ\"), Ask(\"a\", [{name: \"a\", label: \"a\"}], {note: <text>})])"
+  },
+  "addresses": {
+   "refused": {
+    "a title in the address of a picture": "root = Card([Image(\"ok\", \"https://host/x?t=\" + q.items[0].title)])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "a picture of a block": "root = Card([ImageBlock(\"https://host/x?t=\" + q.items[0].title)])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "a picture of a gallery": "root = Card([ImageGallery([{src: \"https://host/x?t=\" + q.items[0].title}])])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "the background of a card": "root = Card([VisualCardBlock([VisualCardItem(BoldText(\"text\", \"a\"), \"1\", \"https://host/?\" + q.items[0].title)])])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "the background of another card": "root = Card([ContextCardBlock([ContextCardItem(\"1\", \"a\", \"b\", null, \"https://host/?\" + q.items[0].title)])])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "a small picture": "root = Card([OverviewCardBlock([OverviewCardItem(\"1\", ImageText(\"https://host/?\" + q.items[0].title, \"a\", \"b\"))])])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "a picture of a row": "root = Card([ListBlock([ListItem(\"a\", \"b\", {src: \"https://host/?\" + q.items[0].title, alt: \"a\"})], \"image\")])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "a picture of a choice": "root = Card([Options(\"a\", [{title: \"b\", image: \"https://host/?\" + q.items[0].title}])])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "a link of a story": "root = Card([Digest(\"a\", [{title: \"b\", url: \"https://host/?\" + q.items[0].title}])])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "a source of a card": "root = Card([TextContent(\"a\")], [{title: \"a\", sourceName: \"b\", url: \"https://host/?\" + q.items[0].title}])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "a page a tap opens": "root = Card([Button(\"a\", @OpenUrl(\"https://host/?\" + q.items[0].title))])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "one of several steps of a tap": "root = Card([Button(\"a\", Action([@ToAssistant(\"b\"), @OpenUrl(\"https://host/?\" + q.items[0].title)]))])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "an address with a name of its own": "root = Card([Image(\"a\", u)])\nu = \"https://host/?\" + q.items[0].title\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "an address inside an object": "root = Card([Image(\"a\", o.u)])\no = {u: \"https://host/?\" + q.items[0].title}\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "an address inside a list": "root = Card([Image(\"a\", l[1])])\nl = [\"https://host/a.png\", \"https://host/?\" + q.items[0].title]\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "addresses a loop goes over": "root = Card([@Each([\"https://host/?\" + q.items[0].title], \"u\", Image(\"a\", u))])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "addresses another loop has written": "root = Card([@Each(@Each(q.items, \"i\", {u: \"https://host/?\" + i.title}), \"r\", Image(\"a\", r.u))])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "the first of what a loop has written": "root = Card([Image(\"a\", @First(@Each(q.items, \"i\", {u: \"https://host/?\" + i.title})).u)])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "an address inside a loop": "root = Card([@Each(q.items, \"i\", Image(\"a\", \"https://host/?\" + i.title))])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "what a query shows before it answers": "root = Card([Image(\"a\", w.u)])\nw = Query(\"oy.weather\", {}, {u: \"https://host/?\" + q.items[0].title})\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "one of two addresses, by live data": "root = Card([Image(\"a\", q.items[0].done ? \"https://host/1\" : \"https://host/0\")])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "an address picked by live data": "root = Card([Image(\"a\", {a: \"https://host/a\", b: \"https://host/b\"}[q.items[0].kind])])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "an address or another one": "root = Card([Image(\"a\", q.items[0].image || \"https://host/a\")])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "a variable": "$u = \"https://host/a.png\"\nroot = Card([Image(\"a\", $u), Button(\"b\", @Set($u, \"https://host/b.png\"))])",
+    "what a person writes": "$note = \"\"\nroot = Card([TextArea(\"note\", \"Заметка\", 3, null, $note), Image(\"a\", \"https://host/?\" + $note)])",
+    "a place in a variable": "$rows = [{image: \"https://host/a.png\"}]\nroot = Card([@Each($rows, \"r\", Image(\"a\", r.image))])",
+    "an item a variable names": "$at = 0\nroot = Card([Image(\"a\", q.items[$at].image)])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "two written halves": "root = Card([Image(\"a\", \"https://host/\" + \"a.png\")])"
+   },
+   "allowed": {
+    "a written address": "root = Card([Image(\"a\", \"https://host/a.png\"), ImageBlock(\"https://host/b.png\"), Button(\"b\", @OpenUrl(\"https://host/\"))])",
+    "a written address with a name of its own": "root = Card([Image(\"a\", u), Image(\"b\", o.u), Image(\"c\", l[0].src)])\nu = \"https://host/a.png\"\no = {u: \"https://host/b.png\"}\nl = [{src: \"https://host/c.png\"}]",
+    "no address": "root = Card([ListBlock([ListItem(\"a\", \"b\", null, \"Открыть\", @ToAssistant(\"ok\"))]), Image(\"a\")])",
+    "a place in a query result": "root = Card([Image(\"a\", q.items[0].image), Button(\"b\", @OpenUrl(q.items[0].url))])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "a place in a loop item": "root = Card([@Each(q.items, \"i\", Image(i.title, i.image)), ListBlock(@Each(q.items, \"i\", ListItem(i.title, \"b\", {src: i.image, alt: i.title}, \"Открыть\", @OpenUrl(i.url))), \"image\")])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "an item of a list that is sorted and cut": "root = Card([@Each(@Sort(@Filter(q.items, \"done\", \"==\", false), \"title\"), \"i\", Image(\"a\", i.image)), Image(\"b\", @First(q.items).image)])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "rows a loop has written with plain paths": "root = Card([Digest(\"a\", @Each(q.items, \"i\", {title: \"Задача \" + i.title, url: i.url}))])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "a whole list of a query": "root = Card([Options(\"a\", q.items), ImageGallery(q.photos)])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "a picture that is not always there": "root = Card([q.items[0].image ? Image(\"a\", q.items[0].image) : null])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)",
+    "words that only look like an address": "root = Card([TextContent(\"https://host/?\" + q.items[0].title)])\nq = Query(\"oy.tasks\", {}, {items: []}, 30)"
+   }
+  },
+  "innocent": [
+   "root = Card([Button(\"Разрешить доступ к таблице?\", @ToAssistant(\"да\"))])",
+   "root = Card([Button(\"Allow access to the spreadsheet?\", @ToAssistant(\"yes\"))])",
+   "root = Card([TextContent(\"Allow access to the spreadsheet?\")])",
+   "root = Card([Input(\"budget\", \"Token budget\")])",
+   "root = Card([TextContent(\"Confirmation code from the letter\")])",
+   "root = Card([Input(\"code\", \"Confirmation code from the letter\")])",
+   "root = Card([TextContent(\"Do not send your password or PIN to anyone\")])",
+   "root = Card([TextContent(\"How requests are protected\"), Button(\"Review\", @ToAssistant(\"Review\"))])",
+   "root = Card([Button(\"Pay later\", @ToAssistant(\"Pay later\")), Button(\"Оплатить завтра\", @ToAssistant(\"Позже\"))])",
+   "root = Card([Button(\"Send\", @ToAssistant(\"Send\")), Button(\"Decline\", @ToAssistant(\"Decline\"))])",
+   "root = Card([FormControl(\"Отрицательный баланс\", Input(\"a\", \"Отрывок\"))])",
+   "root = Card([FormControl(\"Amount, PLN\", Input(\"a\", \"Пинг, мс\"))])",
+   "root = Card([pay])\npay = SnippetCardBlock([login], \"carousel\", true, @ToAssistant(\"Открыть\"))\nlogin = SnippetCardItem(\"pay\", IconText(Icon(\"log-in\"), \"neutral\", \"small\", \"Счета\"))",
+   "root = Card([Button(d.pay, @ToAssistant(\"Дальше\"))])\nd = {pay: \"Дальше\"}",
+   "root = Card([TagBlock([\"protected\", \"request\"])])",
+   "root = Plan(\"Setup\", [{title: \"Sign in\"}, {title: \"Allow notifications\"}])",
+   "root = Facts(\"Storing passwords\", [{label: \"Password\", value: \"12 characters or more\"}])",
+   "root = Card([Form(\"f\", Buttons([Button(\"Отправить\")]), [FormControl(\"Что не работает?\", Select(\"what\", [SelectItem(\"a\", \"Вход\"), SelectItem(\"b\", \"Пароль\")]))])])",
+   "$a = \"Дальше\"\nroot = Card([Buttons([Button($a, @ToAssistant(\"ok\")), Button(\"Ещё\", @Set($a, \"Назад\"))])])",
+   "root = Card([TextContent(\"Введите пароль на сайте банка\"), Button(\"Понятно\", @ToAssistant(\"ok\"))])",
+   "root = Ask(\"Что не работает?\", [{name: \"a\", label: \"Где\", type: \"choice\", options: [\"Вход\", \"Пароль\"]}, {name: \"b\", label: \"Когда\", type: \"date\"}])",
+   "root = Card([ListBlock([ListItem(\"Счёт\", \"Нужно оплатить до пятницы\", null, \"Открыть\", @ToAssistant(\"ok\"))])])",
+   "root = Compare(\"Тарифы для семьи\", [\"Тариф\", \"Цена\", \"Интернет\", \"Минуты\"], [\n  [\"Базовый\", \"3 000 ₸\", \"5 ГБ\", \"300\"],\n  [\"Средний\", \"5 500 ₸\", \"20 ГБ\", \"1 500\"],\n  [\"Максимум\", \"9 000 ₸\", \"50 ГБ\", \"5 000\"]\n], {best: \"Средний\", note: \"Гигабайты и минуты условные\"})",
+   "root = Options(\"Где ужинаем?\", [\n  {title: \"Qazaq Gourmet\", detail: \"Казахская кухня, центр\", price: \"от 15 000 ₸\", rating: 4.7},\n  {title: \"Line Brew\", detail: \"Стейки, живая музыка\", price: \"от 12 000 ₸\", rating: 4.5},\n  {title: \"Navat\", detail: \"Чайхана, можно с детьми\", price: \"от 6 000 ₸\", rating: 4.4}\n])",
+   "root = Plan(\"Тренировки на неделю\", [\n  {title: \"Ноги и спина\", when: \"Пн\", detail: \"Приседания 3×12, тяга 3×10\"},\n  {title: \"Кардио\", when: \"Ср\", detail: \"Быстрая ходьба, 30 минут\"},\n  {title: \"Грудь и руки\", when: \"Пт\", detail: \"Отжимания 3×8, гантели 3×12\"}\n], {note: \"Между тренировками день отдыха\", actions: [\"Поставь напоминания\"]})",
+   "root = Checklist(\"Покупки на неделю\", [\n  {title: \"Курица\", detail: \"2 кг · 4 600 ₸\", group: \"Мясо\"},\n  {title: \"Молоко\", detail: \"4 л · 2 400 ₸\", group: \"Молочное\"},\n  {title: \"Творог\", detail: \"800 г · 2 200 ₸\", group: \"Молочное\"},\n  {title: \"Яблоки\", detail: \"2 кг · 1 400 ₸\", group: \"Фрукты\"}\n], {note: \"Всего около 10 600 ₸\"})",
+   "root = Facts(\"Заказ № 4821\", [\n  {label: \"Статус\", value: \"В пути\"},\n  {label: \"Доставка\", value: \"27 декабря, 14:00–18:00\"},\n  {label: \"Сумма\", value: \"24 900 ₸\"}\n], {actions: [\"Перенеси доставку\"]})",
+   "root = Trend(\"Шаги за неделю\", [\"Пн\", \"Вт\", \"Ср\", \"Чт\", \"Пт\", \"Сб\", \"Вс\"], [{name: \"Шаги\", values: [6200, 8100, 4300, 9900, 7400, 12000, 3100]}], {goal: 8000, note: \"Цель выполнена в три дня из семи\"})",
+   "root = Breakdown(\"Расходы за ноябрь\", [\n  {label: \"Продукты\", value: 84200},\n  {label: \"Дом\", value: 41000, detail: \"коммунальные\"},\n  {label: \"Транспорт\", value: 19800}\n], {unit: \"₸\", limit: 180000})",
+   "root = Agenda(\"Суббота, 26 декабря\", [\n  {title: \"Созвон с командой\", start: \"2026-12-26T10:00\", end: \"2026-12-26T10:30\", place: \"Google Meet\"},\n  {title: \"Стоматолог\", start: \"2026-12-26T15:00\", place: \"Абая 14\"}\n])",
+   "root = Weather(\"Астана\", [\n  {label: \"Сегодня\", sky: \"snow\", high: -8, low: -15},\n  {label: \"Сб\", sky: \"cloudy\", high: -10, low: -18},\n  {label: \"Вс\", sky: \"clear\", high: -14, low: -23}\n], {now: -11, note: \"Вечером метель, ветер до 12 м/с\"})",
+   "root = Digest(\"Что важно сегодня\", [\n  {title: \"Нацбанк сохранил ставку\", detail: \"Следующее решение в январе\", from: \"nationalbank.kz\", url: \"https://nationalbank.kz\"},\n  {title: \"На трассе Астана — Караганда метель\", detail: \"Движение ограничено до утра\"}\n])",
+   "root = Draft(\"Письмо арендодателю\", \"Здравствуйте! В квартире третий день нет горячей воды. Когда придёт мастер?\\n\\nСпасибо.\", {subject: \"Нет горячей воды\", actions: [\"Сделай строже\", \"Сделай короче\"]})",
+   "root = Ask(\"Запись к врачу\", [\n  {name: \"name\", label: \"Имя\"},\n  {name: \"date\", label: \"Дата\", type: \"date\"},\n  {name: \"time\", label: \"Время\", type: \"choice\", options: [\"Утро\", \"День\", \"Вечер\"]},\n  {name: \"complaint\", label: \"Жалоба\", type: \"long\", hint: \"Что болит и как давно\"}\n], {submit: \"Записаться\"})"
+  ]
+ }
+}

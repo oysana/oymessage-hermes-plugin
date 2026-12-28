@@ -1,10 +1,11 @@
 """Hermes dashboard routes. The dashboard supplies authentication and profile scope."""
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from hermes_cli.config import read_user_config_raw
 from pydantic import ValidationError
 from starlette.responses import Response
@@ -19,6 +20,7 @@ spec.loader.exec_module(package)
 service = sys.modules[f"{package_name}.service"]
 sources = sys.modules[f"{package_name}.sources"]
 store_module = sys.modules[f"{package_name}.store"]
+toolset = sys.modules[f"{package_name}.toolset"]
 workspace = sys.modules[f"{package_name}.workspace"]
 bridge = __import__(f"{package_name}.bridge", fromlist=["install_ingress"])
 
@@ -30,36 +32,9 @@ def require_enabled_profile():
 router = APIRouter(dependencies=[Depends(require_enabled_profile)])
 
 
-@router.get("/panels")
-def list_panels():
-    return service.current_store().list()
-
-
-@router.put("/panels")
-def upsert_panel(body: service.PanelUpsert):
+def result(handler, *args):
     try:
-        return service.upsert(body)
-    except store_module.RevisionConflict as exc:
-        raise HTTPException(409, str(exc)) from exc
-
-
-@router.put("/panels/layout")
-def put_layout(body: service.LayoutPut):
-    return service.put_layout(body)
-
-
-@router.delete("/panels")
-def delete_panel(id: service.PanelId):
-    try:
-        return service.delete(service.PanelDelete(id=id))
-    except store_module.PanelMissing as exc:
-        raise HTTPException(404, "Panel not found") from exc
-
-
-@router.post("/query")
-def run_query(body: service.Query):
-    try:
-        return service.query(body)
+        return handler(*args)
     except store_module.PanelMissing as exc:
         raise HTTPException(404, "Panel not found") from exc
     except store_module.RevisionConflict as exc:
@@ -70,54 +45,83 @@ def run_query(body: service.Query):
         raise HTTPException(422, exc.errors(include_input=False, include_context=False)[0]["msg"]) from exc
     except sources.SourceUnavailable as exc:
         raise HTTPException(502, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
-def app_result(handler, *args):
-    try:
-        return handler(*args)
-    except store_module.PanelMissing as exc:
-        raise HTTPException(404, "Mini app or version not found") from exc
-    except store_module.RevisionConflict as exc:
-        raise HTTPException(409, str(exc)) from exc
+@router.get("/panels")
+def list_panels(model: int = 1, if_none_match: str | None = Header(default=None)):
+    """`model=2` asks for the panels with their data, health and the person's part. A tab from before them asks without it."""
+    store = service.current_store()
+    if model >= 2:
+        view = {**service.panels_view(store), "agentTools": toolset.agent_tools(read_user_config_raw())}
+    else:
+        view = service.old_view(store)
+    tag = service.etag(view)
+    # The browser keeps the answer and asks again each time, so an unchanged Home costs an empty reply.
+    headers = {"ETag": tag, "Cache-Control": "private, no-cache", "Vary": "Authorization"}
+    if tag in [item.strip().removeprefix("W/") for item in (if_none_match or "").split(",")]:
+        return Response(status_code=304, headers=headers)
+    return Response(json.dumps(view, ensure_ascii=False, allow_nan=False), media_type="application/json", headers=headers)
 
 
-@router.get("/apps")
-def list_apps():
-    return service.current_store().list_apps()
+@router.put("/panels/layout")
+def put_layout(body: service.LayoutPut):
+    return service.put_layout(body)
+
+
+@router.put("/panels/{panel_id}/ops")
+def put_ops(panel_id: service.PanelId, body: service.OpsPut):
+    return result(service.put_ops, panel_id, body)
+
+
+@router.post("/panels/{panel_id}/refresh")
+def refresh_panel(panel_id: service.PanelId):
+    return result(service.refresh, panel_id)
+
+
+@router.post("/panels/{panel_id}/restore")
+def restore_panel(panel_id: service.PanelId):
+    result(service.restore, panel_id)
+    return {"id": panel_id}
+
+
+@router.delete("/panels")
+def delete_panel(id: service.PanelId, forever: bool = False):
+    result(service.erase if forever else service.throw, id)
+    return {"id": id}
+
+
+@router.post("/query")
+def run_query(body: service.Query):
+    return result(service.query, body)
+
+
+# A tab that still runs the site from before the kinds. Remove these with the release after this one.
+
+@router.put("/panels")
+def old_put_panel(body: dict):
+    return result(service.old_put, body)
 
 
 @router.put("/apps")
-def upsert_app(body: service.AppUpsert):
-    return app_result(service.upsert_app, body)
+def old_put_app(body: dict):
+    return result(service.old_put, {**body, "kind": "app"})
 
 
 @router.delete("/apps")
-def delete_app(id: service.PanelId):
-    return app_result(service.delete_app, service.PanelDelete(id=id))
-
-
-@router.get("/apps/{app_id}")
-def get_app(app_id: service.PanelId, version: int | None = Query(default=None, ge=1)):
-    return app_result(service.current_store().get_app, app_id, version)
-
-
-@router.get("/apps/{app_id}/versions")
-def list_app_versions(app_id: service.PanelId):
-    versions = app_result(service.current_store().app_versions, app_id)
-    return {"versions": [
-        {**{key: value for key, value in panel.items() if key != "appBundle"}, "version": panel["appBundle"]["version"]}
-        for panel in versions
-    ]}
+def old_delete_app(id: service.PanelId):
+    return delete_panel(id)
 
 
 @router.get("/apps/{app_id}/state")
-def get_app_state(app_id: service.PanelId, rev: int | None = Query(default=None, ge=1)):
-    return app_result(service.current_store().get_app_state, app_id, rev)
+def old_get_state(app_id: service.PanelId):
+    return result(service.old_state, app_id)
 
 
 @router.put("/apps/{app_id}/state")
-def put_app_state(app_id: service.PanelId, body: service.AppStatePut):
-    return app_result(service.current_store().put_app_state, app_id, body)
+def old_put_state(app_id: service.PanelId, body: service.AppStatePut):
+    return result(service.old_put_state, app_id, body)
 
 
 def space_store():

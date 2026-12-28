@@ -45,7 +45,7 @@ RECORD_SIZE = 4096
 TTL_SECONDS = 24 * 3600
 VAPID_SECONDS = 12 * 3600
 # RFC 8292 asks for a contact; the website is one and names no person.
-VAPID_SUBJECT = "https://oymsg-next-iota.vercel.app"
+VAPID_SUBJECT = "https://oymsg.vercel.app"
 # The browsers' own push services. A paired browser could already run tools, so this is not a privilege line; it keeps
 # the bridge from POSTing to arbitrary hosts a confused page hands it.
 PUSH_HOSTS = ("fcm.googleapis.com", "updates.push.services.mozilla.com", ".push.apple.com", ".notify.windows.com")

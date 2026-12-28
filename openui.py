@@ -5,6 +5,10 @@ import re
 from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 
+from .addresses import check_addresses
+from .host_words import check_host_words, check_written
+from .openui_cards import CARD_SCHEMA, CARDS, card_signature, check_meaning, misplaced, number_hint
+
 # openuiChatLibrary from @openuidev/react-ui 0.20.1. Keep in sync with app/v1.
 COMPONENTS = set("""
 Card CardHeader TextContent MarkDownRenderer Callout TextCallout Image ImageBlock ImageGallery
@@ -112,25 +116,33 @@ class Parser:
         pos = 0
         for match in TOKEN.finditer(source):
             if match.start() != pos:
-                if source.startswith("\\n", pos):
-                    raise ValueError(f"OpenUI line {self.line}: literal \\n outside a string; write real line breaks, not escaped \\n")
-                raise ValueError(f"OpenUI line {self.line}: invalid token")
+                self.bad_character(source, pos)
             kind, value = match.lastgroup, match[0]
             if kind != "space":
-                self.tokens.append((kind, value, self.line))
+                self.tokens.append((kind, value, self.line, pos))
             self.line += kind == "newline"
             pos = match.end()
         if pos != len(source):
-            if source.startswith("\\n", pos):
-                raise ValueError(f"OpenUI line {self.line}: literal \\n outside a string; write real line breaks, not escaped \\n")
-            raise ValueError(f"OpenUI line {self.line}: invalid token")
-        self.tokens.append(("eof", "", self.line))
+            self.bad_character(source, pos)
+        self.tokens.append(("eof", "", self.line, pos))
+        self.source = source
+
+    def bad_character(self, source, pos):
+        if source.startswith("\\n", pos):
+            problem = "literal \\n outside a string; write real line breaks, not escaped \\n"
+        elif source[pos] == '"':
+            problem = f"the string {source[pos:pos + 40]!r} has no closing \""
+        elif source[pos] == ";":
+            problem = f"remove ';' after {source[max(0, pos - 20):pos]!r}; a statement ends with its line"
+        else:
+            problem = f"invalid token {source[pos]!r} in {source[max(0, pos - 20):pos + 20]!r}; text stands in straight double quotes"
+        raise ValueError(f"OpenUI line {self.line}: {problem}")
 
     def peek(self):
         return self.tokens[self.index][:2]
 
     def take(self):
-        kind, value, _ = self.tokens[self.index]
+        kind, value = self.peek()
         if kind == "eof":
             self.fail("unexpected end of program")
         self.index += 1
@@ -147,7 +159,8 @@ class Parser:
             self.fail(f"expected {symbol!r}")
 
     def fail(self, message):
-        raise ValueError(f"OpenUI line {self.tokens[self.index][2]}: {message}")
+        _, _, line, pos = self.tokens[self.index]
+        raise ValueError(f"OpenUI line {line}: {message}, near {self.source[max(0, pos - 24):pos + 16]!r}")
 
     def newlines(self):
         while self.accept("\n"):
@@ -165,6 +178,8 @@ class Parser:
                 self.fail(f"duplicate statement {name!r}")
             statements[name] = self.expression()
             if self.peek()[0] != "eof":
+                if self.peek()[1] in (")", "]", "}"):
+                    self.fail(f"{name} is already closed; remove the extra {self.peek()[1]!r}")
                 self.expect("\n")
                 self.newlines()
         return statements
@@ -208,7 +223,7 @@ class Parser:
             if value in LITERALS:
                 return ("literal", LITERALS[value], [])
             if self.accept("("):
-                return ("call", value, self.sequence(")", self.expression))
+                return ("call", value, self.sequence(")", self.expression, value))
             if not value.startswith("@"):
                 return ("reference", value, [])
         if value in {"-", "!"}:
@@ -232,16 +247,20 @@ class Parser:
         self.expect(":")
         return ("property", key, [self.expression()])
 
-    def sequence(self, closing, parse_item):
+    def sequence(self, closing, parse_item, call=None):
         values = []
+        opened = self.tokens[self.index - 1][3]
         self.newlines()
         while not self.accept(closing):
             values.append(parse_item())
             self.newlines()
             if self.accept(closing):
                 break
-            if self.peek()[1] == ":":
-                self.fail("arguments are positional: write the value alone, without a name and ':'")
+            _, after = self.peek()
+            if after in (":", "=") and values[-1][0] in ("reference", "literal"):
+                self.fail(f"{call or 'these'} arguments are positional: they have no names, write only the value without {values[-1][1]!r} and {after!r}")
+            if after in (")", "]", "}"):
+                self.fail(f"{self.source[opened]!r} opened at {self.source[opened:opened + 24]!r} is closed by {after!r}; write {closing!r}")
             self.expect(",")
             self.newlines()
         return values
@@ -251,10 +270,10 @@ def validate_program(program, grants, check_call=None):
     check_call = check_call or validate_call
     statements = Parser(program).statements()
     root = statements.get("root")
-    if root is None or root[:2] != ("call", "Card"):
-        raise ValueError("OpenUI requires a root = Card(...) statement")
+    if root is None or root[0] != "call" or root[1] not in {"Card", *CARDS}:
+        raise ValueError(f"OpenUI requires a root = Card(...) statement, or root = one of {', '.join(CARDS)}")
 
-    if not 1 <= len(root[2]) <= 2 or root[2][0][0] not in {"array", "reference"}:
+    if root[1] == "Card" and (not 1 <= len(root[2]) <= 2 or root[2][0][0] not in {"array", "reference"}):
         raise ValueError("OpenUI Card requires a children array")
 
     references = {}
@@ -285,6 +304,30 @@ def validate_program(program, grants, check_call=None):
     return statements
 
 
+def validate_panel_program(program, grants):
+    """Old components are held to what they were always held to. The twelve cards are checked like a chat card."""
+    check_written(program)
+    statements = validate_program(program, grants)
+    check_host_words(statements)
+    check_addresses(statements)
+    pending = [(name, node) for name, node in statements.items()]
+    while pending:
+        name, node = pending.pop()
+        if node[0] == "call" and node[1] in CARDS:
+            card = ChatCard(statements)
+            card.where = name
+            card.component(node)
+        pending.extend((name, child) for child in node[2])
+
+
+def panel_doubt(program):
+    """What the renderer will probably not draw in a program that is accepted, or None."""
+    try:
+        ChatCard(Parser(program).statements()).check_root()
+    except ValueError as exc:
+        return str(exc)
+
+
 def validate_call(call, statement, grants):
     _, name, args = call
     if name == "Query":
@@ -302,7 +345,7 @@ def validate_call(call, statement, grants):
             raise ValueError("OpenUI Query refreshSec must be a positive integer")
     elif name == "Mutation" or name == "@Run":
         raise ValueError("OyMessage Home has no enabled mutation tools")
-    elif name not in COMPONENTS and name != "Action" and name.removeprefix("@") not in (
+    elif name not in COMPONENTS and name not in CARDS and name != "Action" and name.removeprefix("@") not in (
         BUILTINS if name.startswith("@") else ()
     ):
         raise ValueError(f"Unknown OpenUI component or action {name!r}")
@@ -310,33 +353,23 @@ def validate_call(call, statement, grants):
 
 # ---- chat cards (oy_present) ----
 
-# openuiChatLibrary's own JSON schema, generated with the references by app/v1/scripts/generate-openui-prompt.mjs.
-CHAT_SCHEMA = json.loads(Path(__file__).with_name("openui-chat-schema.json").read_text())
+# openuiChatLibrary's own JSON schema, generated with the references by app/v1/scripts/generate-openui-prompt.mjs, and the
+# twelve cards, each of which may also stand inside a Card.
+CHAT_SCHEMA = {**json.loads(Path(__file__).with_name("openui-chat-schema.json").read_text()), **CARD_SCHEMA}
+CHAT_SCHEMA["Card"]["properties"]["children"]["items"]["anyOf"] += [{"$ref": f"#/$defs/{name}"} for name in CARDS]
 CHAT_ACTIONS = {"Action", "@ToAssistant", "@OpenUrl", "@Set", "@Reset"}
 CHAT_PROGRAM_LIMIT = 16000
 
-# A card may collect ordinary details. Passwords, card data, PINs and one-time codes are asked only by the host's own
-# secret prompt, so a model card never imitates it (the browser keeps its own check in src/genui/authority.ts).
-SECRET_FIELD = re.compile(
-    r"парол|password|passcode|\bpin\b|пин-?код|cvv|cvc|номер\s+карты|card\s*number|одноразов|one[- ]time|\botp\b|"
-    r"код\s+из\s+смс|sms\s+code|seed\s+phrase|сид-?фраз|private\s+key|приватн\w+\s+ключ|api[ _-]?key|"
-    r"access\s+token|токен\s+доступа|bearer",
-    re.IGNORECASE,
-)
-HOST_COPY = re.compile(r"защищённый запрос|защищенный запрос|проверено системой|__host:", re.IGNORECASE)
-HOST_VERB = re.compile(r"^\s*(?:оплатить|разрешить|передать секрет|войти|pay|allow|approve|sign[ -]?in|log[ -]?in)\s*$", re.IGNORECASE)
+# Names a model makes up for the host's own requests. What a card may not say or ask is in host_words.py.
 HOST_BLOCK = re.compile(
     r"pay|approv|secret|password|credential|sign_?in|log_?in|system_?block|secure_?request|protected_?request|host_?block",
     re.IGNORECASE,
 )
-# fields a person types into; their name, placeholder, label and hint are checked for secrets
-FIELD_TEXT = {
-    "FormControl": ("label", "hint"), "Input": ("name", "placeholder"), "TextArea": ("name", "placeholder"),
-    "Select": ("name", "placeholder"), "DatePicker": ("name",), "EditableTable": ("name",),
-}
 
 
 def signature(component):
+    if component in CARDS:
+        return card_signature(component)
     definition = CHAT_SCHEMA[component]
     required = _required(definition)
     return f"{component}({', '.join(name + ('' if name in required else '?') for name in definition.get('properties', {}))})"
@@ -358,9 +391,25 @@ class ChatCard:
     def __init__(self, statements):
         self.statements = statements
         self.where = "root"
+        self.card = None
+
+    def check_root(self):
+        self.check(("reference", "root", []), {"$ref": f"#/$defs/{self.statements['root'][1]}"}, "root")
 
     def fail(self, message):
-        raise ValueError(f"OpenUI {self.where}: {message}")
+        raise ValueError(f"OpenUI {self.where}: {message}{f'. {signature(self.card)}' if self.card else ''}")
+
+    def written(self, node):
+        """A value as it is written out, None for what only the renderer can work out."""
+        kind, value, children = self.resolve(node, track=False)
+        if kind == "array":
+            items = [self.resolve(item, track=False) for item in children]
+            return None if any(item[0] == "call" for item in items) else [self.written(item) for item in items]
+        if kind == "object":
+            return {key: self.written(item) for _, key, (item,) in children}
+        if (kind, value) == ("operator", "-") and len(children) == 1 and children[0][0] == "literal":
+            return -children[0][1]
+        return value if kind == "literal" else None
 
     def resolve(self, node, track=True):
         while node[0] == "reference" and node[1] in self.statements and not node[1].startswith("$"):
@@ -426,7 +475,8 @@ class ChatCard:
                 if key in properties:
                     self.check(item, properties[key], f"{slot}.{key}")
                 elif schema.get("additionalProperties") is False:
-                    self.fail(f"{slot} has an unknown key {key!r}; allowed: {', '.join(properties)}")
+                    hint = misplaced(self.card, slot.split(" ")[-1].split(".")[0], key) if self.card else ""
+                    self.fail(f"{slot} has an unknown key {key!r}; allowed: {', '.join(properties)}{hint}")
                 else:
                     self.scan(item)
             if missing := [key for key in schema.get("required", []) if key not in keys and "default" not in properties.get(key, {})]:
@@ -440,7 +490,8 @@ class ChatCard:
                 for name in types
             )
             if not ok:
-                self.fail(f"{slot} expects {self.typename(schema)}, got {json.dumps(value, ensure_ascii=False)}")
+                hint = number_hint(self.card, value) if self.card and isinstance(value, str) and "number" in types else ""
+                self.fail(f"{slot} expects {self.typename(schema)}, got {json.dumps(value, ensure_ascii=False)}{hint}")
             if "enum" in schema and value not in schema["enum"]:
                 self.fail(f"{slot} must be one of {', '.join(json.dumps(item) for item in schema['enum'])}, got {json.dumps(value, ensure_ascii=False)}")
             return
@@ -449,29 +500,33 @@ class ChatCard:
         self.fail(f"{slot} expects {self.typename(schema)}, got {self.describe(node)}")
 
     def component(self, node):
+        outer, self.card = self.card, node[1] if node[1] in CARDS else None
+        try:
+            self._component(node)
+        finally:
+            self.card = outer
+
+    def _component(self, node):
         _, name, args = node
         definition = CHAT_SCHEMA[name]
         properties = list(definition.get("properties", {}).items())
         required = _required(definition)
         if len(args) > len(properties):
-            self.fail(f"{name} takes at most {len(properties)} arguments, got {len(args)}: {signature(name)}")
+            self.fail(f"{name} takes at most {len(properties)} arguments, got {len(args)}{self.shape(name)}")
         for index, (prop, schema) in enumerate(properties):
             if index >= len(args):
                 if prop in required:
-                    self.fail(f"{name} is missing {prop!r}: {signature(name)}")
+                    self.fail(f"{name} is missing {prop!r}{self.shape(name)}")
                 continue
             self.check(args[index], schema, f"{name} {prop}")
-        values = [self.resolve(arg, track=False) for arg in args]
-        literal = {prop: value[1] for (prop, _), value in zip(properties, values) if value[0] == "literal"}
-        if name == "Input" and literal.get("type") == "password":
-            self.fail("a card never asks for a password; only the host's own secret prompt does")
-        for prop in FIELD_TEXT.get(name, ()):
-            if isinstance(literal.get(prop), str) and SECRET_FIELD.search(literal[prop]):
-                self.fail(f"{name} {prop} {literal[prop]!r}: forms must not ask for passwords, card data, PINs or one-time codes")
-        if name in {"Button", "IconButton"}:
-            label = literal.get("label", literal.get("name"))
-            if isinstance(label, str) and HOST_VERB.match(label):
-                self.fail(f"button {label!r} imitates a host request; name what the button does in your own words")
+        if self.card:
+            try:
+                check_meaning(name, dict(zip((prop for prop, _ in properties), map(self.written, args))))
+            except ValueError as exc:
+                self.fail(f"{name} {exc}")
+
+    def shape(self, name):
+        return "" if self.card else f": {signature(name)}"
 
     def action(self, node, slot):
         kind, value, children = node
@@ -536,16 +591,17 @@ def _chat_call(call, statement, _grants):
 def normalize_chat_program(source):
     """The card program the browser renders, or ValueError naming what to fix."""
     if not isinstance(source, str) or not source.strip():
-        raise ValueError("openui must be the card program: root = Card([...])")
+        raise ValueError("openui must be the card program: root = Plan(...), or another of the cards")
     text = source.replace("\r\n", "\n").strip()
     fence = re.fullmatch(r"`{3,}\s*(?:openui(?:-lang)?)?[ \t]*\n(.*?)\n?`{3,}", text, re.DOTALL | re.IGNORECASE)
     if fence:
         text = fence[1].strip()
     if len(text) > CHAT_PROGRAM_LIMIT:
         raise ValueError(f"openui is {len(text)} characters; a card holds at most {CHAT_PROGRAM_LIMIT}")
-    if match := HOST_COPY.search(text):
-        raise ValueError(f"OpenUI: {match[0]!r} belongs to host requests; a card cannot use it")
     text = canonical_strings(text)
+    check_written(text)
     statements = validate_program(text, (), _chat_call)
-    ChatCard(statements).check(("reference", "root", []), {"$ref": "#/$defs/Card"}, "root")
+    check_host_words(statements)
+    check_addresses(statements)
+    ChatCard(statements).check_root()
     return text

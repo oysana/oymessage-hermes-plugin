@@ -104,6 +104,38 @@ def weather(args):
     return get_json(f"https://{WEATHER_HOST}/v1/forecast?{parameters}")
 
 
+SKY = {
+    "clear": (0,), "partly": (1, 2), "cloudy": (3,), "fog": (45, 48), "snow": (71, 73, 75, 77, 85, 86), "storm": (95, 96, 99),
+    "rain": (51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82),
+}
+STRONG_WIND = 50  # km/h
+
+
+def sky(code, wind=0):
+    word = next((name for name, codes in SKY.items() if code in codes), "cloudy")
+    return "wind" if wind >= STRONG_WIND and word in ("clear", "partly", "cloudy") else word
+
+
+def forecast(args):
+    """A weather panel's data: now and the next seven days."""
+    parameters = urlencode({
+        "latitude": args.latitude, "longitude": args.longitude, "timezone": "auto", "forecast_days": 7,
+        "current": "temperature_2m,apparent_temperature,weather_code,wind_speed_10m",
+        "daily": "weather_code,temperature_2m_max,temperature_2m_min",
+    })
+    answer = get_json(f"https://{WEATHER_HOST}/v1/forecast?{parameters}")
+    try:
+        current, daily = answer["current"], answer["daily"]
+        return {
+            "now": {"temperature": current["temperature_2m"], "feels": current["apparent_temperature"],
+                    "sky": sky(current["weather_code"], current["wind_speed_10m"])},
+            "days": [{"day": day, "sky": sky(code), "high": high, "low": low} for day, code, high, low in zip(
+                daily["time"], daily["weather_code"], daily["temperature_2m_max"], daily["temperature_2m_min"], strict=True)],
+        }
+    except (KeyError, TypeError, ValueError) as exc:
+        raise SourceUnavailable("Source did not return a forecast") from exc
+
+
 def configured_urls():
     from hermes_cli.config import read_user_config_raw
 
@@ -246,7 +278,7 @@ def usage(_args):
 
 SOURCES = {
     "oy.weather": (WeatherArgs, weather, "Fetch the current Open-Meteo weather at coordinates."),
-    "oy.tasks": (TasksArgs, tasks, "List recent sessions (with the opening of each last reply) and cron jobs in this profile."),
+    "oy.tasks": (TasksArgs, tasks, "List recent sessions and cron jobs in this profile, with the opening of each last reply."),
     "oy.usage": (Args, usage, "Read recorded Hermes token and cost totals for this profile, with tokens per day for the last week."),
     "oy.http_json": (HttpJsonArgs, http_json, "Fetch JSON from an exact HTTPS URL approved in this profile."),
 }

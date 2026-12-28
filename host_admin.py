@@ -14,6 +14,7 @@ with a one-time link exchanged through the advertised address.
 import copy
 import json
 import os
+import secrets
 import shutil
 import socket
 import subprocess
@@ -27,9 +28,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
-from .bridge import DOCTOR_PATH, EXCHANGE_PATH, LOOPBACK, PREFIX, PROFILE_NAME, PROTOCOL, WS_PATH, enabled, opt_in_settings, resolved_profile_home, valid_connect_url
+from .bridge import (
+    DOCTOR_PATH, EXCHANGE_PATH, LOOPBACK, PREFIX, PROFILE_NAME, PROTOCOL, WIRE, WS_PATH, enabled, opt_in_settings,
+    resolved_profile_home, valid_connect_url,
+)
 from .migration import LEGACY_ORIGINS, LEGACY_PROFILES
-from .pairing import APP_ORIGIN, RESERVED_PROFILES, LEGACY_SUNSET, PairingStore, connect_link, print_link
+from .pairing import APP_ORIGIN, RESERVED_PROFILES, LEGACY_SUNSET, PairingStore, StoreUnsafe, connect_link, hand_over
 from .service import current_profile
 
 DEFAULT_PORT = 9119
@@ -448,24 +452,30 @@ def wait_for_serve(port, home, seconds=45):
 
 # Browser-like checks
 
+REPORTED = ("profiles", "origins", "connectUrl", "wire")
+
+
 def loaded_settings(settings):
-    """What the running bridge reports through the doctor route, for this config."""
-    return {"profiles": sorted(settings.profiles), "origins": list(settings.origins), "connectUrl": settings.connect_url}
+    """What the running bridge reports through the doctor route, for this config and this version of the plugin."""
+    return {"profiles": sorted(settings.profiles), "origins": list(settings.origins), "connectUrl": settings.connect_url,
+            "wire": WIRE}
 
 
 @contextmanager
 def exchanged_probe(base_url, origin, home, profile):
-    """Exchange a one-time doctor ticket through base_url, as the website does.
+    """Exchange a one-time doctor ticket through base_url with a secret of our own, as the website does.
 
     Yields (key, device, None), or (None, None, the reason in plain words).
     The key and ticket are deleted on exit.
     """
+    secret = secrets.token_urlsafe(32)
     with PairingStore(home).probe([profile]) as ticket:
         status, _headers, body = http(f"{base_url}{EXCHANGE_PATH}", "POST", {
             "Origin": origin, "Content-Type": "application/json", "User-Agent": "OyMessage doctor",
-        }, body=json.dumps({"ticket": ticket}).encode())
-        if status == 200 and isinstance(body.get("key"), str):
-            yield body["key"], body["device"], None
+        }, body=json.dumps({"ticket": ticket, "secret": secret}).encode())
+        if status == 200 and isinstance(body.get("device"), str):
+            # A bridge that still runs the older plugin ignores the secret and answers with a key it made.
+            yield body.get("key") or f"{body['device']}.{secret}", body["device"], None
         else:
             yield None, None, describe_http(status)
 
@@ -473,7 +483,8 @@ def exchanged_probe(base_url, origin, home, profile):
 def doctor_get(base_url, origin, key, device, profile, method="GET"):
     query = urlencode({"device": device, "profile": profile})
     headers = {"Origin": origin, "Authorization": f"Bearer {key}"} if method == "GET" else {
-        "Origin": origin, "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "authorization"}
+        "Origin": origin, "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "authorization",
+        "Access-Control-Request-Private-Network": "true"}
     return http(f"{base_url}{DOCTOR_PATH}?{query}", method, headers)
 
 
@@ -483,7 +494,7 @@ def running_settings(base_url, origin, home, profile):
         if key is None:
             return None
         status, _headers, body = doctor_get(base_url, origin, key, device, profile)
-        return {name: body.get(name) for name in ("profiles", "origins", "connectUrl")} if status == 200 else None
+        return {name: body.get(name) for name in REPORTED} if status == 200 else None
 
 
 def browser_checks(connect_url, origin, home, profile, expected=None):
@@ -503,9 +514,10 @@ def browser_checks(connect_url, origin, home, profile, expected=None):
                      f"{origin} is allowed" if status == 200 else describe_http(status)))
         status, headers, body = doctor_get(connect_url, origin, key, device, profile)
         ok = status == 200 and headers.get("access-control-allow-origin") == origin
-        loaded = {name: body.get(name) for name in ("profiles", "origins", "connectUrl")}
+        loaded = {name: body.get(name) for name in REPORTED}
         if ok and expected is not None and loaded != expected:
-            rows.append(("REST", False, "the running bridge has other settings than config.yaml; restart hermes serve"))
+            rows.append(("REST", False, "the running bridge has other settings than config.yaml, or an older plugin; "
+                         "restart hermes serve"))
         else:
             rows.append(("REST", ok, "the bridge answers with these settings" if ok else describe_http(status)))
         rows.append(("chat WebSocket", *socket_check(connect_url, origin, key, device, profile)))
@@ -517,6 +529,8 @@ def describe_http(status):
         return "the bridge address could not be reached"
     if status == 404:
         return "Hermes answered, but the OyMessage bridge is not running there (restart hermes serve)"
+    if status == 410:
+        return "the running bridge does not know a link made just now: it still runs an older plugin; restart hermes serve"
     if status in (401, 403):
         return f"the bridge refused the request ({status}); check the website origin and route"
     return f"the bridge answered HTTP {status}"
@@ -569,6 +583,10 @@ def plan_setup(args):
         opt_in_settings(config)
     except ValueError as exc:
         raise SetupError(f"the existing oymessage.bridge config is invalid ({exc}); fix it by hand") from exc
+    try:
+        PairingStore(home).known()
+    except StoreUnsafe as exc:
+        raise SetupError(str(exc)) from exc
     explicit_port = getattr(args, "port", None)
     port = explicit_port or configured_port(config) or DEFAULT_PORT
     if not 0 < port < 65536:
@@ -676,7 +694,8 @@ def setup_command(args):
     print()
     if this_computer_only(settings.connect_url):
         print(f"Note: {THIS_COMPUTER_NOTE}.")
-    print_link(connect_link(plan.new_config, PairingStore(plan.home).issue_ticket([plan.profile]), profile=plan.profile))
+    hand_over(connect_link(plan.new_config, PairingStore(plan.home).issue_ticket([plan.profile]), profile=plan.profile),
+              plan.profile, show=getattr(args, "link", False))
     print(f"For another device later: hermes -p {plan.profile} oymessage pair")
     return 0
 
@@ -714,6 +733,16 @@ def doctor_command(args):
                      "not enabled; run hermes oymessage setup" if settings is None else
                      f"profiles {', '.join(sorted(settings.profiles))}"
                      + (" (lists implied by an older install; setup writes them out)" if implied else "")))
+    store = PairingStore(home)
+    try:
+        active, ended = store.known()
+        rows.append(("browsers", True, f"{active} can connect, {ended} disconnected or expired; keys in {store.file}"
+                     + ("" if active else ". Connect one: hermes oymessage pair")))
+        usable = True
+    except StoreUnsafe as exc:
+        rows.append(("browsers", False, str(exc)))
+        usable = False
+    rows.extend(("older key store", False, f"not carried over: {reason}") for reason in store.skipped())
     port = configured_port(config) or DEFAULT_PORT
     owner = port_owner(port, home)
     rows.append(("serve", owner == "ours", {
@@ -727,7 +756,7 @@ def doctor_command(args):
                      + (f"; {THIS_COMPUTER_NOTE}" if this_computer_only(settings.connect_url) else "")))
         if profile not in settings.profiles:
             rows.append(("profile", False, f"{profile} is not in oymessage.bridge.profiles; run hermes oymessage setup"))
-        elif owner == "ours":
+        elif owner == "ours" and usable:
             origin = next((o for o in settings.origins if o.startswith("https://")), settings.origins[0])
             rows.extend(browser_checks(settings.connect_url, origin, home, profile, loaded_settings(settings)))
     elif settings is not None:
@@ -742,7 +771,7 @@ def doctor_command(args):
     rows.append(("version", True, f"Hermes {version}"))
     model = configured_model(config if isinstance(config, dict) else {})
     rows.append(("model", bool(model), model or "no default model is visible in config.yaml"))
-    legacy = PairingStore(home).legacy_browsers()
+    legacy = store.legacy_browsers() if usable else []
     if legacy:
         rows.append(("old shared code", True, f"still accepted for {len(legacy)} registered browser(s) until "
                      f"{LEGACY_SUNSET.date().isoformat()}; devices --revoke with any of their IDs stops it for all of them, "
@@ -765,6 +794,7 @@ def add_admin_commands(commands):
     setup.add_argument("--public-host", help="Existing HTTPS hostname for this computer")
     setup.add_argument("--app-origin", help=f"Website origin to allow (default: {APP_ORIGIN})")
     setup.add_argument("--allow-public", action="store_true", help="Allow a public Tailscale Funnel route")
+    setup.add_argument("--link", action="store_true", help="Print the link and QR code instead of opening a browser here")
     setup.set_defaults(func=setup_command)
     doctor = commands.add_parser("doctor", help="Check the website connection the way a browser does")
     doctor.set_defaults(func=doctor_command)

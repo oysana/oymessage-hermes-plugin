@@ -3,7 +3,7 @@ like "book" or "book-open"; a guess is mapped to the nearest real name instead o
 
 from typing import Annotated, Literal
 
-from pydantic import BeforeValidator
+from pydantic import BeforeValidator, WithJsonSchema
 
 ICON_NAMES = (
     "abacus",
@@ -162,4 +162,7 @@ def nearest_icon(value):
     return FALLBACK_ICON
 
 
-IconName = Annotated[Literal[ICON_NAMES], BeforeValidator(nearest_icon)]
+IconName = Annotated[Literal[ICON_NAMES], BeforeValidator(nearest_icon), WithJsonSchema({
+    "type": "string", "description": "An icons3d name: mug, books, spiral_calendar, money_bag, ledger, sun_behind_cloud, rocket, check_mark_button. "
+                                     "A guess becomes the nearest one.",
+})]

@@ -1,9 +1,12 @@
 """Explicit browser ingress for the OyMessage namespace in hermes serve."""
 
 import asyncio
+import ipaddress
 import json
+import logging
 import re
 import time
+from collections import OrderedDict
 from contextlib import nullcontext
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -14,11 +17,16 @@ from starlette.datastructures import Headers
 from starlette.responses import JSONResponse, Response
 
 from . import push
-from .avatars import AvatarStore, canonical_shape, has_profile_avatar, public_ui_meta, read_profile_ui_meta, resolve_avatar_assignments
+from .chat_link import Waiting
 from .migration import LEGACY_ORIGINS, LEGACY_PROFILES
 from .onboarding import suppress_first_contact_note
-from .pairing import DEVICE_RE, RESERVED_PROFILES, SITE_ORIGINS, TOKEN_RE, PairingStore, settings_connect_link
+from .pairing import (
+    DEVICE_RE, OTHER_DEVICE, RESERVED_PROFILES, SITE_ORIGINS, STORE_UNSAFE, TOKEN_RE, PairingStore, Refusal, StoreUnsafe,
+    iso, settings_connect_link, strong_secret,
+)
 from .service import current_profile
+
+logger = logging.getLogger(__name__)
 
 PREFIX = "/api/plugins/oymessage"
 WS_PATH = PREFIX + "/bridge"
@@ -26,10 +34,18 @@ EXCHANGE_PATH = PREFIX + "/pair/exchange"
 MINT_PATH = PREFIX + "/pair/mint"
 DOCTOR_PATH = PREFIX + "/doctor"
 PUSH_PATH = PREFIX + "/push"
+PANELS_PATH = PREFIX + "/panels"
 MAX_EXCHANGE_BYTES = 4096
 # A page tells its bridge socket whether it is in view; Hermes never sees this notification.
 PRESENCE_METHOD = "oymessage.presence"
 PROTOCOL = "oymessage.v1"
+# Raised when the bridge starts to answer browsers differently, so setup restarts a serve that still runs older code.
+WIRE = 3
+# What a refused socket closes with. docs/HERMES-PLUGIN.md, "Wire contract", says what each one means to the page.
+CLOSE_CODES = {401: 4401, 403: 4403, 410: 4408, 429: 4429}
+BRIDGE_OFF = Refusal(403, "bridge-off")
+NO_PROFILE = Refusal(403, "profile")
+TOO_MANY_DIALS = Refusal(429, "too-many")
 MAX_FRAME_BYTES = 2 * 1024 * 1024
 MAX_UPLOAD_FRAME_BYTES = 34 * 1024 * 1024  # 25 MiB of data plus base64 overhead
 BROWSER_UPLOADS = {"file.attach", "image.attach_bytes", "pdf.attach"}
@@ -41,7 +57,7 @@ session.list session.info session.create session.resume session.history session.
 session.events.since session.close session.interrupt session.rename session.usage
 session.context_breakdown session.compress session.branch session.branch_stored session.branch_whole
 prompt.submit prompt.interrupt prompt.steer
-cron.manage tools.list file.attach image.attach_bytes pdf.attach
+gateway.ping cron.manage tools.list file.attach image.attach_bytes pdf.attach
 """.split())
 
 
@@ -199,11 +215,15 @@ def enabled(config):
     )
 
 
-class RefusalBudget:
-    """Refused link exchanges allowed: ``burst`` at once, then one per ``seconds``.
+def close_frame(refusal):
+    return {"type": "websocket.close", "code": CLOSE_CODES[refusal], "reason": refusal.reason}
 
-    A ticket has 256 random bits, so this does not guard the ticket; it keeps
-    a flood of wrong ones from costing the host reads.
+
+class RefusalBudget:
+    """Attempts allowed: ``burst`` at once, then one per ``seconds``.
+
+    A ticket and a key have 256 random bits, so this does not guard them; it
+    keeps a flood of attempts from costing the host reads and writes.
     """
 
     def __init__(self, burst=20, seconds=3.0):
@@ -220,6 +240,34 @@ class RefusalBudget:
         return True
 
 
+class DialBudgets:
+    """One budget of socket dials per address, good and bad alike.
+
+    Five tabs that wake together dial about four times each (network back, page shown, window focused, first retry)
+    and then slow down to one dial per 15 seconds each, so 60 at once and one more per second is far above them.
+    """
+
+    MAX_ADDRESSES = 1024
+
+    def __init__(self, burst=60, seconds=1.0):
+        self.burst, self.seconds = burst, seconds
+        self.budgets = OrderedDict()
+
+    def take(self, client):
+        address = client[0] if client else ""
+        try:
+            parsed = ipaddress.ip_address(address)
+            if parsed.version == 6 and parsed.ipv4_mapped is None:
+                address = str(ipaddress.ip_network((parsed, 64), strict=False))  # One home or phone owns a whole /64.
+        except ValueError:
+            pass
+        budget = self.budgets.setdefault(address, RefusalBudget(self.burst, self.seconds))
+        self.budgets.move_to_end(address)
+        if len(self.budgets) > self.MAX_ADDRESSES:
+            self.budgets.popitem(last=False)
+        return budget.take()
+
+
 class BridgeIngress:
     def __init__(self, app, *, dashboard, endpoint, settings, launch_home, launch_profile):
         self.app = app
@@ -229,20 +277,27 @@ class BridgeIngress:
         self.public_host = settings.public_host
         self.origins = frozenset(settings.origins)
         self.refusals = RefusalBudget()
+        self.dials = DialBudgets()
         self.mint_budgets = {}
         self.launch_home = launch_home.resolve()
         self.launch_profile = launch_profile
         self.pairing = PairingStore(launch_home)
-        self.avatars = AvatarStore(launch_home)
         self.push = push.Hub(launch_home, self.pairing, self._profile_of) if push.AVAILABLE else None
         push.publish(self.push)
-        self.cross_origin = CORSMiddleware(
+        self.cross_origin = self._cors()
+        # A page asks for Home again and again; with the tag of the answer it holds, an unchanged Home costs no body.
+        self.panels_cross_origin = self._cors(allow=["If-None-Match"], expose=["ETag"])
+        self.endpoint = endpoint
+
+    def _cors(self, allow=(), expose=()):
+        return CORSMiddleware(
             self._authorize_http,
             allow_origins=self.origins,
             allow_methods=["GET", "PUT", "DELETE", "POST"],
-            allow_headers=["Authorization", "Content-Type"],
+            allow_headers=["Authorization", "Content-Type", *allow],
+            expose_headers=expose,
+            allow_private_network=True,
         )
-        self.endpoint = endpoint
 
     async def __call__(self, scope, receive, send):
         method = scope["type"]
@@ -260,16 +315,20 @@ class BridgeIngress:
             await self.app(scope, receive, send)
             return
         same_origin = method == "http" and "origin" not in headers
-        if not self._valid_host(headers) or (not same_origin and not self._valid_origin(headers)):
+        protocols = scope.get("subprotocols", [])
+        foreign = not self._valid_host(headers) or (not same_origin and not self._valid_origin(headers))
+        if method == "websocket" and (foreign or len(protocols) != 2 or protocols[0] != PROTOCOL):
+            # No handshake: a page of another site cannot tell this from a computer that is off.
+            await send({"type": "websocket.close", "code": 4403})
+            return
+        if foreign:
             await self._deny(scope, receive, send, 403)
             return
         if method == "http":
-            await self.cross_origin(scope, receive, send)
+            await (self.panels_cross_origin if path == PANELS_PATH else self.cross_origin)(scope, receive, send)
+        elif not self.dials.take(scope.get("client")):
+            await self._deny(scope, receive, send, TOO_MANY_DIALS)
         else:
-            protocols = scope.get("subprotocols", [])
-            if len(protocols) != 2 or protocols[0] != PROTOCOL:
-                await self._deny(scope, receive, send, 401)
-                return
             await self._dispatch(scope, receive, send, protocols[1])
 
     def _valid_origin(self, headers):
@@ -395,20 +454,22 @@ class BridgeIngress:
         await self._dispatch(scope, receive, send, token)
 
     async def _deny(self, scope, receive, send, status):
+        """Refuse a request, or a socket whose origin and host already passed: the page may know why."""
         if scope["type"] == "websocket":
-            if status == 410:
-                # Browsers only expose a custom close code after the handshake.
-                await receive()
-                await send({"type": "websocket.accept", "subprotocol": PROTOCOL})
-            await send({"type": "websocket.close", "code": {401: 4401, 410: 4408}.get(status, 4403)})
+            if status != 429:  # A flood must not fill the log either.
+                logger.info("OyMessage bridge refused a browser: %s", status.reason)
+            # Browsers only expose a close code after the handshake. Nothing is read in between.
+            await receive()
+            await send({"type": "websocket.accept", "subprotocol": PROTOCOL})
+            await send(close_frame(status))
             return
         detail = {401: "Unauthorized", 403: "Bridge access denied", 410: "Device disconnected",
                   413: "Request body too large", 429: "Too many attempts. Wait a minute and open the link again."}[status]
-        await JSONResponse({"detail": detail},
-                           status_code=status)(scope, receive, send)
+        reason = {"reason": status.reason} if isinstance(status, Refusal) else {}
+        await JSONResponse({"detail": detail, **reason}, status_code=int(status))(scope, receive, send)
 
     async def _exchange(self, scope, receive, send):
-        """Trade a one-time link ticket for this browser's own device key."""
+        """Trade a one-time link ticket for this browser's own device key, made of the secret it sends."""
         headers = Headers(scope=scope)
         if scope["method"] != "POST":
             await Response(status_code=405)(scope, receive, send)
@@ -429,34 +490,58 @@ class BridgeIngress:
             if not frame.get("more_body"):
                 break
         try:
-            ticket = json.loads(body).get("ticket")
+            payload = json.loads(body)
+            ticket = payload.get("ticket")
         except (ValueError, AttributeError):
-            ticket = None
+            payload, ticket = {}, None
+        # A secret that is present but bad is refused before the ticket is touched, never replaced by the bridge's own.
+        if "secret" in payload and not strong_secret(payload["secret"], ticket):
+            await JSONResponse({"detail": "The secret must be 32 random bytes in base64url", "reason": "weak-secret"},
+                               status_code=400)(scope, receive, send)
+            return
+        secret = payload.get("secret")
         from hermes_cli.config import read_user_config_raw
 
         # Only links that are not on file spend the budget, so a flood of wrong ones cannot lock out a real one.
-        known = await asyncio.to_thread(self.pairing.has_ticket, ticket)
+        try:
+            known = await asyncio.to_thread(self.pairing.has_ticket, ticket, secret)
+        except StoreUnsafe:
+            await self._deny(scope, receive, send, STORE_UNSAFE)
+            return
         if not known and not self.refusals.take():
             await self._deny(scope, receive, send, 429)
             return
         if not isinstance(ticket, str) or not TOKEN_RE.fullmatch(ticket):
             response = JSONResponse({"detail": "Malformed pairing ticket"}, status_code=400)
         elif not enabled(read_user_config_raw(self.launch_home / "config.yaml")):
-            response = JSONResponse({"detail": "Bridge access denied"}, status_code=403)
+            await self._deny(scope, receive, send, BRIDGE_OFF)
+            return
         else:
-            result = await asyncio.to_thread(self.pairing.exchange, ticket, headers.get("user-agent", ""), self.profiles)
-            response = JSONResponse(result, headers={"Cache-Control": "no-store"}) if result else JSONResponse(
-                {"detail": "This link was already used or has expired. Ask Hermes for a new one."}, status_code=410,
-            )
+            result = await asyncio.to_thread(self.pairing.exchange, ticket, headers.get("user-agent", ""), self.profiles, secret,
+                                             can_wait=payload.get("wait") is True)
+            no_store = {"Cache-Control": "no-store"}
+            if isinstance(result, Waiting):
+                response = JSONResponse({"waiting": "chat", "number": result.number, "expires": iso(result.expires),
+                                         "remainingMs": max(0, int((result.expires - time.time()) * 1000))},
+                                        status_code=202, headers=no_store)
+            elif isinstance(result, dict):
+                response = JSONResponse(result, headers=no_store)
+            else:
+                reason = {"reason": result.reason} if isinstance(result, Refusal) else {}
+                response = JSONResponse({"detail": "This link was already used or has expired. Ask Hermes for a new one.",
+                                         **reason}, status_code=410, headers=no_store)
         await response(scope, receive, send)
 
     async def _dispatch(self, scope, receive, send, token):
         devices = parse_qs(scope.get("query_string", b"").decode("latin-1"), keep_blank_values=True).get("device")
         device_id = devices[0] if devices and len(devices) == 1 else None
         if device_id is None or not DEVICE_RE.fullmatch(device_id):
-            await self._deny(scope, receive, send, 403)
+            await self._deny(scope, receive, send, OTHER_DEVICE)
             return
-        grant = await asyncio.to_thread(self.pairing.authorize, token, device_id)
+        try:
+            grant = await asyncio.to_thread(self.pairing.authorize, token, device_id)
+        except StoreUnsafe:
+            grant = STORE_UNSAFE
         if isinstance(grant, int):
             await self._deny(scope, receive, send, grant)
             return
@@ -466,9 +551,13 @@ class BridgeIngress:
         from hermes_cli.web_server_profiles import _config_profile_scope
 
         if not enabled(read_user_config_raw(self.launch_home / "config.yaml")):
-            await self._deny(scope, receive, send, 403)
+            await self._deny(scope, receive, send, BRIDGE_OFF)
             return
         if scope["type"] == "websocket":
+            if not self._scope(grant)[0]:
+                # The computer knows this browser, but the profile that serves now opens none of its profiles.
+                await self._deny(scope, receive, send, NO_PROFILE)
+                return
             status = await asyncio.to_thread(
                 self.pairing.connect_device, token, device_id, Headers(scope=scope).get("user-agent", ""),
             )
@@ -485,7 +574,7 @@ class BridgeIngress:
         except (ValueError, FileNotFoundError):
             home = None
         if home is None or not enabled(read_user_config_raw(home / "config.yaml")):
-            await self._deny(scope, receive, send, 403)
+            await self._deny(scope, receive, send, NO_PROFILE)
             return
         path = scope["path"]
         if path == MINT_PATH:
@@ -520,7 +609,7 @@ class BridgeIngress:
             # Only doctor's own key sees what this running bridge loaded, so setup can compare it to config.
             await (JSONResponse({
                 "profiles": sorted(self.profiles), "origins": list(self.settings.origins),
-                "connectUrl": self.settings.connect_url, "launchProfile": self.launch_profile,
+                "connectUrl": self.settings.connect_url, "launchProfile": self.launch_profile, "wire": WIRE,
             }) if grant.kind == "probe" and scope["method"] == "GET" else Response(status_code=404))(scope, receive, send)
             return
         frames = []
@@ -632,7 +721,7 @@ class BridgeIngress:
             if contract is None or "profile" not in contract.params.model_fields:
                 # Connection metadata is validated here even when Hermes does
                 # not put a profile argument on that RPC.
-                if method not in {"client.capabilities", "tools.list", "approval.received"}:
+                if method not in {"gateway.ping", "client.capabilities", "tools.list", "approval.received"}:
                     return False
                 if method == "tools.list" and home != self.launch_home:
                     # Hermes falls back to the launch profile when a session is gone by dispatch time,
@@ -646,7 +735,6 @@ class BridgeIngress:
 
         def roster(include_sessions):
             profiles = []
-            avatar_profiles = []
             live = ()
             if include_sessions:
                 from tools import async_delegation
@@ -664,18 +752,12 @@ class BridgeIngress:
                 except (ValueError, OSError):
                     continue
                 model = config.get("model")
-                ui_meta, ui_meta_revisions = read_profile_ui_meta(home)
                 row = {
                     "name": name, "is_default": home == self.launch_home,
                     "display_name": metadata.get("display_name") or name,
                     "description": metadata.get("description") or "",
                     "model": model.get("default") if isinstance(model, dict) else model,
-                    "has_avatar": has_profile_avatar(home),
                 }
-                public_meta = public_ui_meta(ui_meta)
-                if public_meta is not None:
-                    row["ui_meta"] = public_meta
-                avatar_profiles.append((name, ui_meta))
                 if include_sessions:
                     activity = []
                     for sid, session in live:
@@ -698,23 +780,6 @@ class BridgeIngress:
                             })
                     row["live_sessions"] = activity
                 profiles.append(row)
-            reserved_shapes = set()
-            for profile in self.profiles:
-                try:
-                    meta, _ = read_profile_ui_meta(resolved_profile_home(profile, resolve_profile_env))
-                except (ValueError, FileNotFoundError, OSError):
-                    continue
-                present, shape = canonical_shape(meta)
-                if present and shape:
-                    reserved_shapes.add(shape)
-            try:
-                assignments = resolve_avatar_assignments(self.avatars, avatar_profiles, reserved_shapes)
-            except (OSError, ValueError, TypeError, KeyError):
-                assignments = {}
-            for row in profiles:
-                assignment = assignments.get(row["name"])
-                if assignment is not None:
-                    row["avatar_assignment"] = assignment
             return {"profiles": profiles}
 
         async def reply(rpc_id, **fields):
@@ -734,7 +799,7 @@ class BridgeIngress:
             status = watch.status()
             if status and not revoked:
                 revoked = True
-                await send({"type": "websocket.close", "code": 4408 if status == 410 else 4401})
+                await send(close_frame(status))
                 # A plain disconnect lets Hermes finish every frame it already queued. A cancelled
                 # connection drops them, as at server shutdown, and still runs its teardown.
                 connection.cancel()

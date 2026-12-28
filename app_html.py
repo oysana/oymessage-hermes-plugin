@@ -7,6 +7,7 @@ from .sources import SOURCE_IDS
 
 APP_HTML_LIMIT = 512 * 1024
 NETWORK_URL = re.compile(r"(?:\b(?:https?|wss?|ftp)\s*:|(?:^|[\s(,\"'])//(?=[a-z0-9.-]))", re.IGNORECASE)
+SECRET_FIELD = re.compile(r"""\btype\b["']?\s*[=:,]\s*["'`]?password\b|\b(?:one-time-code|(?:current|new)-password|cc-(?:number|csc|exp))\b""", re.IGNORECASE)
 URL_ATTRIBUTES = {"action", "background", "cite", "data", "formaction", "href", "ping", "poster",
                   "src", "srcset", "xlink:href"}
 
@@ -37,6 +38,8 @@ def validate_app_html(html):
         raise ValueError("Mini app HTML must contain between 1 byte and 512 KiB")
     if NETWORK_URL.search(html):
         raise ValueError("Network URLs are unavailable in mini apps. Use a granted source instead.")
+    if SECRET_FIELD.search(html):
+        raise ValueError("A mini app may not ask for a password, a code or a card: the agent would read what is typed. Ask for a secret in the chat with Hermes")
     BundleParser().feed(html)
     return html
 

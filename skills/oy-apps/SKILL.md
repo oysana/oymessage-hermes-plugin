@@ -1,118 +1,66 @@
 ---
 name: oy-apps
-description: Build, update, or remove interactive HTML mini apps on OyMessage Home.
+description: Write an HTML mini app for OyMessage Home - a game, a drawing, an instrument. Only when no panel kind and no program can hold it.
 ---
 
-# Mini apps on Home
+# HTML mini apps
 
-Prefer an OpenUI mini app (`oy_miniapp_upsert`, read oy-panels): it is drawn
-by OyMessage and keeps its `$state` without code. Use the HTML app below only
-when OpenUI cannot express the app. Either kind is pinned to Home when created
-and stays until the person unpins it; a small tile opens the app full screen,
-so design for a full-height column as well as a card.
+First read oy-panels: its kinds keep history, look right and need no code.
+An app is `oy_panel_upsert` with `"kind": "app"` and the page in
+`spec.html`. The same `id` changes it and keeps what the person saved.
 
-Use `oy_app_upsert` with `title`, an icons3d name in `icon`, self-contained `html`, the smallest useful list of `grants`, and `size` (`S`, `M`, or `L`). Use the supplied `id` when the request includes one; otherwise choose a short `id` that names the app (`water-tracker`). Keep that ID when you update or retry: a call without an `id` always adds a new app, and the same ID keeps its state and the previous version. Report success after the tool returns a saved record. Use `oy_app_delete` by ID when the user asks to remove an app and its data.
+The page is one HTML fragment with its styles and scripts inside. It has no
+network, no forms and no other files. It opens full screen and also stands in
+a small tile, down to 320 px wide.
 
-When the user asks you to change what an existing app holds (add a habit, tick a task, fill it with their real items), use `oy_app_state_get` by ID, keep the shape the app already reads, and save with `oy_app_state_put` and the returned `rev`. Do not rebuild the app for a data change, and do not edit store files on disk.
+- Keep the background transparent and use these variables, which follow the
+  theme: `--text-1`, `--text-2`, `--fill-1` with `--on-ink` for the main
+  button, `--fill-3` for a quiet one, `--t-body`, `--t-numeral`, `--s-8`,
+  `--s-16`, `--r-pill`, `--h-control` for the height of a control.
+- Use the built-in layout on ordinary HTML: `data-oy="stack"`, `row`, `grid`
+  or `card`. Use `data-oy="metric"` on the main value, `data-oy="quiet"` on
+  secondary buttons and `aria-pressed` on toggles. Controls already follow the theme.
+- Use real `button` and `input` elements. Put text in with `textContent`.
 
-Write a fragment with inline styles and scripts. Keep it under 512 KiB of UTF-8. Use inline SVG or data images, system fonts, and fragments for local anchors. The iframe starts with an opaque origin and blocks external scripts, requests, forms, nested frames, and popups. Use the bridge for data and persistence.
-
-## Match OyMessage Home
-
-The Home card supplies the title, icon, and glass over the live sky. Keep the app background transparent and give the content one clear job. Use a single column on narrow phones and verify at 320 px. Use native semantic buttons and inputs with custom styling, keyboard focus, and touch targets of at least `--h-control`. Render asynchronous status and empty states in place. Use `textContent` for source data and escape any text embedded in the bundle.
-
-CSS variables follow both themes and update with the sky:
-
-- `--text-1`, `--text-2`, `--text-3` provide text hierarchy. `--fill-1` and `--on-ink` are the primary action pair. `--fill-3`, `--stroke-1`, and `--focus` style secondary controls.
-- `--t-body`, `--t-caption`, and `--t-numeral` set type. Use tabular numbers for values. Space content with `--s-8`, `--s-12`, and `--s-16`. Use `--r-pill` for actions and `--r-field` for inputs.
-- `--sky-1` through `--sky-4` expose live stops for small data accents. Keep status colors to `--success`, `--attention`, and `--danger-text`.
-
-## Bridge
-
-Every call returns a promise. Handle rejections. Load once on open or after a deliberate user action.
-
-| Call | Result |
+| Call (async except onData) | |
 |---|---|
-| `oy.query(source, args)` | Read-only JSON from a source explicitly listed in your app grants. `oy.tasks` takes optional `limit` (1–50) and returns Hermes session and cron summaries. `oy.weather` takes `latitude` and `longitude` and returns current Open-Meteo readings. `oy.usage`, `oy.panel_data`, and configured `oy.http_json` are also available. `oy.calendar` and `oy.mail` depend on server support. |
-| `oy.state.get()`, `oy.state.set(value)` | Read or replace one persistent JSON value for the app, up to 64 KiB. A new app starts with `null`. Store only the user data the app needs. |
-| `oy.act(kind, payload)` | Request host approval for `money`, `send`, or `secret` after a user gesture. The host displays the JSON intent and returns `{ approved: boolean }`. Actual payments, sends, and secret entry belong in a separate Hermes flow. Keep sensitive values out of the payload. |
-| `oy.resize(height)` | Request a height in CSS pixels. The host applies 96–640 px and returns the applied height. |
+| `oy.state.get()`, `oy.state.set(value)` | what the person saved, `null` at first. Give each thing its own key, for example one key for each day: a key you do not change cannot be lost to another device |
+| `oy.onData(render)` | with `oy.panel_data` in `spec.grants`, renders the current snapshot and each change from `oy_panel_data_put`. Returns a function to unsubscribe immediately. Handle null, update only the changed values and keep unfinished edits |
+| `oy.query(source, args)` | read-only data from a source named in `spec.grants` |
+| `oy.act("money" / "send" / "secret", payload)` | asks the person to approve, right after their tap; returns `{approved}` |
+| `oy.resize(height)` | the height of the tile, 96 to 640 |
 
-### Habits
-
-Grant nothing. Persist the day and its selection independently of the bundle version.
+An instrument with a saved record:
 
 ```html
 <style>
-button { min-height:var(--h-control); border:0; border-radius:var(--r-pill); padding:0 var(--s-16); background:var(--fill-1); color:var(--on-ink); font:inherit }
+button { width:100%; min-height:var(--h-control); border:0; border-radius:var(--r-pill); background:var(--fill-1); color:var(--on-ink); font:inherit }
+p { margin:0 0 var(--s-16); color:var(--text-1); font:var(--t-numeral) }
 </style>
-<button aria-pressed="false">Прогулка</button>
+<p role="status">Нажмите, когда кнопка позовёт</p>
+<button>Начать</button>
 <script>
 (async () => {
+  const text = document.querySelector('p');
   const button = document.querySelector('button');
-  const day = new Date().toLocaleDateString('sv-SE');
-  const saved = await oy.state.get();
-  button.setAttribute('aria-pressed', String(saved?.day === day && saved.done));
+  const saved = await oy.state.get() ?? {};
+  let since = 0;
+  if (saved.best) text.textContent = 'Рекорд ' + saved.best + ' мс';
   button.onclick = async () => {
-    const done = button.getAttribute('aria-pressed') !== 'true';
-    await oy.state.set({ day, done });
-    button.setAttribute('aria-pressed', String(done));
+    if (!since) {
+      button.disabled = true;
+      button.textContent = 'Ждите…';
+      setTimeout(() => { since = performance.now(); button.disabled = false; button.textContent = 'Жмите!'; }, 1000 + Math.random() * 2000);
+      return;
+    }
+    const time = Math.round(performance.now() - since);
+    since = 0;
+    button.textContent = 'Ещё раз';
+    saved.best = Math.min(time, saved.best ?? time);
+    text.textContent = time + ' мс, рекорд ' + saved.best + ' мс';
+    await oy.state.set(saved);
   };
-  await oy.resize(96);
-})().catch(() => {});
-</script>
-```
-
-### Expense calculator
-
-Grant `oy.tasks` for related task context. Amounts come from the person, since Hermes task summaries contain no financial amounts.
-
-```html
-<style>
-input { max-width:100%; box-sizing:border-box; min-height:var(--h-control); border:0; border-radius:var(--r-field); background:var(--fill-3); color:var(--text-1); padding:0 var(--s-12); font:inherit }
-output { display:block; font:var(--t-numeral); font-variant-numeric:tabular-nums }
-</style>
-<label>Суммы через пробел <input inputmode="decimal"></label>
-<output>0 ₸</output><p role="status"></p>
-<script>
-const input = document.querySelector('input');
-const output = document.querySelector('output');
-input.oninput = () => {
-  const amounts = input.value.trim().split(/\s+/).map(value => Number(value.replace(',', '.')));
-  const sum = amounts.reduce((total, amount) => total + amount, 0);
-  output.textContent = Number.isFinite(sum) ? sum.toLocaleString('ru-RU') + ' ₸' : 'Проверьте суммы';
-};
-oy.query('oy.tasks', { limit: 5 }).then(({ sessionCount }) => {
-  document.querySelector('p').textContent = 'Сессии Hermes: ' + sessionCount;
-}).catch(() => { document.querySelector('p').textContent = 'Задачи временно недоступны'; });
-oy.resize(164);
-</script>
-```
-
-### Weather chart
-
-Grant `oy.weather`. Compare current and apparent temperature with two labeled bars.
-
-```html
-<style>
-.bar { height:8px; border-radius:var(--r-pill); background:var(--fill-1) }
-p { margin:0 0 var(--s-8) }
-</style>
-<div id="chart" role="status">Получаем погоду в Астане…</div>
-<script>
-const chart = document.querySelector('#chart');
-oy.query('oy.weather', { latitude: 51.1694, longitude: 71.4491 }).then(({ current }) => {
-  chart.textContent = '';
-  for (const [name, value] of [['Сейчас', current.temperature_2m], ['Ощущается', current.apparent_temperature]]) {
-    const row = document.createElement('p');
-    row.textContent = name + ': ' + Math.round(value) + ' °C';
-    const bar = document.createElement('div');
-    bar.className = 'bar';
-    bar.style.width = Math.max(4, Math.min(100, (value + 45) / 0.9)) + '%';
-    row.append(bar);
-    chart.append(row);
-  }
-}).catch(() => { chart.textContent = 'Прогноз временно недоступен'; });
-oy.resize(132);
+  await oy.resize(140);
+})().catch(() => { document.querySelector('p').textContent = 'Не удалось открыть сохранённое'; });
 </script>
 ```

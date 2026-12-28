@@ -1,0 +1,231 @@
+{
+ "Compare": {
+  "args": {
+   "title": "string",
+   "columns": "string[]",
+   "rows": "cell[][]",
+   "more?": {
+    "best?": "string",
+    "note?": "string",
+    "source?": "string",
+    "actions?": "string[]"
+   }
+  },
+  "example": "root = Compare(\"Тарифы для семьи\", [\"Тариф\", \"Цена\", \"Интернет\", \"Минуты\"], [\n  [\"Базовый\", \"3 000 ₸\", \"5 ГБ\", \"300\"],\n  [\"Средний\", \"5 500 ₸\", \"20 ГБ\", \"1 500\"],\n  [\"Максимум\", \"9 000 ₸\", \"50 ГБ\", \"5 000\"]\n], {best: \"Средний\", note: \"Гигабайты и минуты условные\"})"
+ },
+ "Options": {
+  "args": {
+   "title": "string",
+   "items": [
+    {
+     "title": "string",
+     "detail?": "string",
+     "price?": "text",
+     "rating?": "number",
+     "badge?": "string",
+     "image?": "string",
+     "url?": "string"
+    }
+   ],
+   "more?": {
+    "multiple?": "boolean",
+    "submit?": "string",
+    "note?": "string",
+    "source?": "string",
+    "actions?": "string[]"
+   }
+  },
+  "example": "root = Options(\"Где ужинаем?\", [\n  {title: \"Qazaq Gourmet\", detail: \"Казахская кухня, центр\", price: \"от 15 000 ₸\", rating: 4.7},\n  {title: \"Line Brew\", detail: \"Стейки, живая музыка\", price: \"от 12 000 ₸\", rating: 4.5},\n  {title: \"Navat\", detail: \"Чайхана, можно с детьми\", price: \"от 6 000 ₸\", rating: 4.4}\n])"
+ },
+ "Plan": {
+  "args": {
+   "title": "string",
+   "steps": [
+    {
+     "title": "string",
+     "detail?": "string",
+     "when?": "string",
+     "done?": "boolean"
+    }
+   ],
+   "more?": {
+    "note?": "string",
+    "source?": "string",
+    "actions?": "string[]"
+   }
+  },
+  "example": "root = Plan(\"Тренировки на неделю\", [\n  {title: \"Ноги и спина\", when: \"Пн\", detail: \"Приседания 3×12, тяга 3×10\"},\n  {title: \"Кардио\", when: \"Ср\", detail: \"Быстрая ходьба, 30 минут\"},\n  {title: \"Грудь и руки\", when: \"Пт\", detail: \"Отжимания 3×8, гантели 3×12\"}\n], {note: \"Между тренировками день отдыха\", actions: [\"Поставь напоминания\"]})"
+ },
+ "Checklist": {
+  "args": {
+   "title": "string",
+   "items": [
+    {
+     "title": "string",
+     "detail?": "string",
+     "group?": "string",
+     "done?": "boolean"
+    }
+   ],
+   "more?": {
+    "note?": "string",
+    "source?": "string",
+    "actions?": "string[]"
+   }
+  },
+  "example": "root = Checklist(\"Покупки на неделю\", [\n  {title: \"Курица\", detail: \"2 кг · 4 600 ₸\", group: \"Мясо\"},\n  {title: \"Молоко\", detail: \"4 л · 2 400 ₸\", group: \"Молочное\"},\n  {title: \"Творог\", detail: \"800 г · 2 200 ₸\", group: \"Молочное\"},\n  {title: \"Яблоки\", detail: \"2 кг · 1 400 ₸\", group: \"Фрукты\"}\n], {note: \"Всего около 10 600 ₸\"})"
+ },
+ "Facts": {
+  "args": {
+   "title": "string",
+   "items": [
+    {
+     "label": "string",
+     "value": "text",
+     "change?": "string",
+     "goal?": "number"
+    }
+   ],
+   "more?": {
+    "note?": "string",
+    "source?": "string",
+    "actions?": "string[]"
+   }
+  },
+  "example": "root = Facts(\"Заказ № 4821\", [\n  {label: \"Статус\", value: \"В пути\"},\n  {label: \"Доставка\", value: \"27 декабря, 14:00–18:00\"},\n  {label: \"Сумма\", value: \"24 900 ₸\"}\n], {actions: [\"Перенеси доставку\"]})"
+ },
+ "Trend": {
+  "args": {
+   "title": "string",
+   "labels": "string[]",
+   "series": [
+    {
+     "name": "string",
+     "values": "number[]"
+    }
+   ],
+   "more?": {
+    "unit?": "string",
+    "goal?": "number",
+    "note?": "string",
+    "source?": "string",
+    "actions?": "string[]"
+   }
+  },
+  "example": "root = Trend(\"Шаги за неделю\", [\"Пн\", \"Вт\", \"Ср\", \"Чт\", \"Пт\", \"Сб\", \"Вс\"], [{name: \"Шаги\", values: [6200, 8100, 4300, 9900, 7400, 12000, 3100]}], {goal: 8000, note: \"Цель выполнена в три дня из семи\"})"
+ },
+ "Breakdown": {
+  "args": {
+   "title": "string",
+   "parts": [
+    {
+     "label": "string",
+     "value": "number",
+     "detail?": "string"
+    }
+   ],
+   "more?": {
+    "unit?": "string",
+    "limit?": "number",
+    "note?": "string",
+    "source?": "string",
+    "actions?": "string[]"
+   }
+  },
+  "example": "root = Breakdown(\"Расходы за ноябрь\", [\n  {label: \"Продукты\", value: 84200},\n  {label: \"Дом\", value: 41000, detail: \"коммунальные\"},\n  {label: \"Транспорт\", value: 19800}\n], {unit: \"₸\", limit: 180000})"
+ },
+ "Agenda": {
+  "args": {
+   "title": "string",
+   "events": [
+    {
+     "title": "string",
+     "start": "string",
+     "end?": "string",
+     "place?": "string",
+     "detail?": "string"
+    }
+   ],
+   "more?": {
+    "note?": "string",
+    "source?": "string",
+    "actions?": "string[]"
+   }
+  },
+  "example": "root = Agenda(\"Суббота, 26 декабря\", [\n  {title: \"Созвон с командой\", start: \"2026-12-26T10:00\", end: \"2026-12-26T10:30\", place: \"Google Meet\"},\n  {title: \"Стоматолог\", start: \"2026-12-26T15:00\", place: \"Абая 14\"}\n])"
+ },
+ "Weather": {
+  "args": {
+   "title": "string",
+   "days": [
+    {
+     "label": "string",
+     "sky": "clear|partly|cloudy|rain|snow|storm|fog|wind",
+     "high": "number",
+     "low?": "number",
+     "detail?": "string"
+    }
+   ],
+   "more?": {
+    "now?": "number",
+    "note?": "string",
+    "source?": "string",
+    "actions?": "string[]"
+   }
+  },
+  "example": "root = Weather(\"Астана\", [\n  {label: \"Сегодня\", sky: \"snow\", high: -8, low: -15},\n  {label: \"Сб\", sky: \"cloudy\", high: -10, low: -18},\n  {label: \"Вс\", sky: \"clear\", high: -14, low: -23}\n], {now: -11, note: \"Вечером метель, ветер до 12 м/с\"})"
+ },
+ "Digest": {
+  "args": {
+   "title": "string",
+   "items": [
+    {
+     "title": "string",
+     "detail?": "string",
+     "url?": "string",
+     "from?": "string"
+    }
+   ],
+   "more?": {
+    "note?": "string",
+    "source?": "string",
+    "actions?": "string[]"
+   }
+  },
+  "example": "root = Digest(\"Что важно сегодня\", [\n  {title: \"Нацбанк сохранил ставку\", detail: \"Следующее решение в январе\", from: \"nationalbank.kz\", url: \"https://nationalbank.kz\"},\n  {title: \"На трассе Астана — Караганда метель\", detail: \"Движение ограничено до утра\"}\n])"
+ },
+ "Draft": {
+  "args": {
+   "title": "string",
+   "text": "string",
+   "more?": {
+    "to?": "string",
+    "subject?": "string",
+    "note?": "string",
+    "actions?": "string[]"
+   }
+  },
+  "example": "root = Draft(\"Письмо арендодателю\", \"Здравствуйте! В квартире третий день нет горячей воды. Когда придёт мастер?\\n\\nСпасибо.\", {subject: \"Нет горячей воды\", actions: [\"Сделай строже\", \"Сделай короче\"]})"
+ },
+ "Ask": {
+  "args": {
+   "title": "string",
+   "fields": [
+    {
+     "name": "string",
+     "label": "string",
+     "type?": "text|long|number|phone|email|url|date|time|choice|choices|yesno",
+     "options?": "string[]",
+     "hint?": "string",
+     "value?": "text",
+     "required?": "boolean"
+    }
+   ],
+   "more?": {
+    "submit?": "string",
+    "note?": "string"
+   }
+  },
+  "example": "root = Ask(\"Запись к врачу\", [\n  {name: \"name\", label: \"Имя\"},\n  {name: \"date\", label: \"Дата\", type: \"date\"},\n  {name: \"time\", label: \"Время\", type: \"choice\", options: [\"Утро\", \"День\", \"Вечер\"]},\n  {name: \"complaint\", label: \"Жалоба\", type: \"long\", hint: \"Что болит и как давно\"}\n], {submit: \"Записаться\"})"
+ }
+}

@@ -28,7 +28,7 @@
   },
   {
     "name": "oy.tasks",
-    "description": "List recent sessions (with the opening of each last reply) and cron jobs in this profile.",
+    "description": "List recent sessions and cron jobs in this profile, with the opening of each last reply.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {

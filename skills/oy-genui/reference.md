@@ -169,8 +169,22 @@ MetricIndicatorWithStrikethrough(value: string, subtext?: string, previousValue?
 - VisualCardItem: image-first card with a BoldText body and optional Tag.
 - Text / BoldText / IconText / ImageText / ImageTextLarge / MetricIndicator* are the inline building blocks used INSIDE card items; do not place them directly in the root Card.
 
+### Answers
+Compare(title: string, columns: string[], rows: (string | number | boolean)[][], more?: {best?: string, note?: string, source?: string, actions?: string[]})
+Options(title: string, items: {title: string, detail?: string, price?: string | number, rating?: number, badge?: string, image?: string, url?: string}[], more?: {multiple?: boolean, submit?: string, note?: string, source?: string, actions?: string[]})
+Plan(title: string, steps: {title: string, detail?: string, when?: string, done?: boolean}[], more?: {note?: string, source?: string, actions?: string[]})
+Checklist(title: string, items: {title: string, detail?: string, group?: string, done?: boolean}[], more?: {note?: string, source?: string, actions?: string[]})
+Facts(title: string, items: {label: string, value: string | number, change?: string, goal?: number}[], more?: {note?: string, source?: string, actions?: string[]})
+Trend(title: string, labels: string[], series: {name: string, values: number[]}[], more?: {unit?: string, goal?: number, note?: string, source?: string, actions?: string[]})
+Breakdown(title: string, parts: {label: string, value: number, detail?: string}[], more?: {unit?: string, limit?: number, note?: string, source?: string, actions?: string[]})
+Agenda(title: string, events: {title: string, start: string, end?: string, place?: string, detail?: string}[], more?: {note?: string, source?: string, actions?: string[]})
+Weather(title: string, days: {label: string, sky: "clear" | "partly" | "cloudy" | "rain" | "snow" | "storm" | "fog" | "wind", high: number, low?: number, detail?: string}[], more?: {now?: number, note?: string, source?: string, actions?: string[]})
+Digest(title: string, items: {title: string, detail?: string, url?: string, from?: string}[], more?: {note?: string, source?: string, actions?: string[]})
+Draft(title: string, text: string, more?: {to?: string, subject?: string, note?: string, actions?: string[]})
+Ask(title: string, fields: {name: string, label: string, type?: "text" | "long" | "number" | "phone" | "email" | "url" | "date" | "time" | "choice" | "choices" | "yesno", options?: string[], hint?: string, value?: string | number, required?: boolean}[], more?: {submit?: string, note?: string})
+
 ### Other
-Card(children: (TextContent | MarkDownRenderer | CardHeader | Callout | TextCallout | CodeBlock | Image | ImageBlock | ImageGallery | Separator | HorizontalBarChart | RadarChart | PieChart | RadialChart | SingleStackedBarChart | ScatterChart | AreaChart | BarChart | LineChart | Table | TagBlock | Form | Buttons | IconButton | Steps | InlineHeader | EntityList | EditableTable | SnippetCardBlock | OverviewCardBlock | ContextCardBlock | CompositeCardBlock | VisualCardBlock | ListBlock | FollowUpBlock | SectionBlock | Tabs | Carousel)[], sources?: {url?: string, title: string, sourceName: string}[]) — Vertical container for all content in a chat response. Children stack top to bottom automatically. Optional sources ([{ title, sourceName, url }]) render as a Sources strip at the bottom and back inline [n] citations in TextContent.
+Card(children: (TextContent | MarkDownRenderer | CardHeader | Callout | TextCallout | CodeBlock | Image | ImageBlock | ImageGallery | Separator | HorizontalBarChart | RadarChart | PieChart | RadialChart | SingleStackedBarChart | ScatterChart | AreaChart | BarChart | LineChart | Table | TagBlock | Form | Buttons | IconButton | Steps | InlineHeader | EntityList | EditableTable | SnippetCardBlock | OverviewCardBlock | ContextCardBlock | CompositeCardBlock | VisualCardBlock | ListBlock | FollowUpBlock | SectionBlock | Tabs | Carousel | Compare | Options | Plan | Checklist | Facts | Trend | Breakdown | Agenda | Weather | Digest | Draft | Ask)[], sources?: {url?: string, title: string, sourceName: string}[]) — Vertical container for all content in a chat response. Children stack top to bottom automatically. Optional sources ([{ title, sourceName, url }]) render as a Sources strip at the bottom and back inline [n] citations in TextContent.
 
 ## Built-in Functions
 
