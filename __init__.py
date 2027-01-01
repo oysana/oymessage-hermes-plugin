@@ -2,9 +2,12 @@
 
 import json
 from functools import partial
+from inspect import signature
 
 from pydantic import ValidationError
 
+from .channel_tools import register_channels
+from .toolset import LIST
 from .chat_command import register_chat_command
 from .pairing import configure_cli
 from .present import SCHEMA as PRESENT_SCHEMA, present, prompt_section as present_prompt
@@ -62,14 +65,25 @@ def register(ctx):
     ]
     # Source IDs on the wire use dots. Model function names use underscores.
     tools.extend((source.replace(".", "_"), *definition) for source, definition in SOURCES.items())
+    register_tool = ctx.register_tool
+    if "default_platforms" in signature(register_tool).parameters:
+        register_tool = partial(register_tool, default_platforms=(LIST, "cron"))
     for name, schema, handler, description in tools:
-        ctx.register_tool(
+        register_tool(
             name=name,
             toolset="oymessage",
             schema={"name": name, "description": description, "parameters": parameters(schema)},
             handler=partial(invoke, schema, handler),
         )
-    ctx.register_tool(name="oy_present", toolset="oymessage", schema=PRESENT_SCHEMA, handler=present)
+    show = present
+    middleware = getattr(ctx, "register_middleware", None)
+    if middleware is not None and getattr(ctx, "register_hook", None) is not None:
+        owned = frozenset(name for name, *_ in tools) | {"oy_present"}
+        try:
+            show = register_channels(ctx, owned)
+        except (TypeError, ValueError):
+            pass  # Some legacy plugin contexts reject middleware registration.
+    register_tool(name="oy_present", toolset="oymessage", schema=PRESENT_SCHEMA, handler=show)
     register_hook = getattr(ctx, "register_hook", None)
     if register_hook is not None:
         from .push import on_human_input, on_turn_end
@@ -83,14 +97,6 @@ def register(ctx):
     add_prompt_section = getattr(ctx, "register_system_prompt_section", None)
     if add_prompt_section is None:
         return  # An older Hermes has no prompt sections; the tools above still work, and oy_present carries its rules.
-    add_prompt_section(
-        "oymessage",
-        "OyMessage Home holds panels that live for months and keep what the person does in them: habits, lists, plans, "
-        "budgets, digests, weather. Read oy-panels before you make or change one. When the person says they did something "
-        "a panel follows, write it there with oy_panel_log. "
-        "Read oy-artifacts before creating or updating documents or pages. "
-        "Only the host can present approvals, payments, sign-in and secret prompts.",
-    )
     try:
         # Rendered per session: these contracts reach only sessions whose client declared itself as OyMessage.
         add_prompt_section("oymessage.present", present_prompt)

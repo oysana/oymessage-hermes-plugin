@@ -21,3 +21,7 @@ provides_hooks:
   - on_human_input_request
   - post_llm_call
   - pre_llm_call
+  - pre_tool_call
+
+provides_middleware:
+  - llm_request

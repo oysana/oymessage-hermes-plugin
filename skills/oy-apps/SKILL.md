@@ -1,6 +1,10 @@
 ---
 name: oy-apps
 description: Write an HTML mini app for OyMessage Home - a game, a drawing, an instrument. Only when no panel kind and no program can hold it.
+metadata:
+  hermes:
+    session_platforms: [oymessage, oymessage-panel]
+    requires_toolsets: [oymessage]
 ---
 
 # HTML mini apps

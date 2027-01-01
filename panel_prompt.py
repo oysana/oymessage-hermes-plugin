@@ -24,7 +24,8 @@ app: {USES["app"]}. First read the skill oymessage:oy-apps with skill_view.
 "prompt": "Три главные новости об ИИ за сутки, со ссылками"}}}}
 source keeps brief, project, facts, program and app fresh. For a custom app grant oy.panel_data and use oy.onData to render updates. OyMessage makes the scheduled job itself, so never make a cron job for a panel. \
 When the user tells you what they did, or a number they have now, write it with oy_panel_log. If these tools are not in your tool list, call them through \
-tool_call without searching. An error names what to fix: fix it and call again. When a panel is saved, one sentence is enough."""
+tool_call without searching. An error names what to fix: fix it and call again. When a panel is saved, one sentence is enough.
+Read oymessage:oy-artifacts before creating or updating documents or pages. Only the host can present approvals, payments, sign-in and secret prompts."""
 
 
 def prompt_section(info) -> str:

@@ -14,10 +14,6 @@ from .openui_cards import CARDS
 from .toolset import missing
 
 OYMESSAGE_CLIENT = "oymessage"
-MESSAGING_SURFACES = frozenset({
-    "telegram", "discord", "slack", "whatsapp", "signal", "matrix", "email", "sms", "mattermost", "imessage", "line",
-    "wechat", "feishu", "dingtalk", "teams", "webhook", "api_server", "homeassistant",
-})
 FALLBACK_LIMIT = 4000
 
 DESCRIPTION = (
@@ -43,7 +39,7 @@ SCHEMA = {"name": "oy_present", "description": DESCRIPTION, "parameters": PARAME
 PROMPT = """You are talking to the user in OyMessage, a chat app that draws native cards. When your answer is a list, steps, \
 several items or several figures, or a text to send, call the oy_present tool instead of writing it out: a numbered or bulleted \
 list in plain text is always wrong here. Greetings, thanks, one-fact answers, translations and small talk stay plain text. One card per answer.
-Pick the card by what the answer is:
+For card examples read oymessage:oy-genui with skill_view. Pick the card by what the answer is:
 Compare(title, columns, rows, more?) two or more things side by side. more: best, note, source, actions
 Options(title, [{title, detail?, price?, rating?, badge?, image?, url?}], more?) the user picks one: places, gifts, films, names. more: multiple, submit, note, actions
 Plan(title, [{title, detail?, when?, done?}], more?) steps in order: a recipe, a training or study plan, instructions, what to do when something happens
@@ -84,7 +80,7 @@ def normalize(args) -> dict:
 def is_oymessage(info) -> bool:
     """A session the OyMessage app made: it names itself on session.create (policy sessions), and the gateway's own
     session.create path runs it on the platform named by its source, which the app sets to oymessage."""
-    return info.get("client") == OYMESSAGE_CLIENT or info.get("platform") == OYMESSAGE_CLIENT
+    return info.get("platform") not in ("oymessage-panel", "cron") and (info.get("client") or info.get("platform")) == OYMESSAGE_CLIENT
 
 
 def turn_client_name():
@@ -96,21 +92,7 @@ def turn_client_name():
             return client.get("name")
     except Exception:
         pass  # an older Hermes
-    return connection_name()
-
-
-def connection_name():
-    """`hermes serve` runs a turn without telling turn_client who sent it, but the turn holds the connections that watch the
-    chat. Which one of several sent the message is not recorded, so they count only when all have one name."""
-    try:
-        from tui_gateway.transport import current_transport
-
-        transport = current_transport()
-        peers = transport.transports() if hasattr(transport, "transports") else [transport]
-        names = {(getattr(peer, "client_identity", None) or {}).get("name") for peer in peers}
-    except Exception:
-        return None
-    return names.pop() if len(names) == 1 else None
+    return None
 
 
 def from_app(platform) -> bool:
@@ -121,8 +103,8 @@ def from_app(platform) -> bool:
 
 def _client_name():
     """oymessage, another client's name, a messaging surface, or None when this Hermes cannot tell."""
-    if turn_client_name() == OYMESSAGE_CLIENT:
-        return OYMESSAGE_CLIENT
+    if name := turn_client_name():
+        return name
     try:
         from hermes_cli.plugin_session import session_client
     except ImportError:
@@ -138,9 +120,7 @@ def _client_name():
         surface = session_surface()
     except Exception:
         return None
-    if surface == OYMESSAGE_CLIENT:
-        return OYMESSAGE_CLIENT
-    return surface if surface in MESSAGING_SURFACES else None
+    return surface or None
 
 
 def _example(args):
@@ -152,8 +132,12 @@ def _example(args):
 
 def present(args, **_context) -> str:
     client = _client_name()
-    if client is not None and client != OYMESSAGE_CLIENT:
+    if client != OYMESSAGE_CLIENT:
         return json.dumps({"error": "oy_present draws cards only in OyMessage. Answer this user in plain text."})
+    return render_card(args)
+
+
+def render_card(args):
     try:
         card = normalize(args)
     except ValueError as exc:

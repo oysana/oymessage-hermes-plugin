@@ -1,6 +1,10 @@
 ---
 name: oy-panels
 description: Make, change, fill or remove a panel on the person's OyMessage Home - habits, lists, plans, trackers, budgets, countdowns, weather, digests, project status.
+metadata:
+  hermes:
+    session_platforms: [oymessage, oymessage-panel]
+    requires_toolsets: [oymessage]
 ---
 
 # Home panels

@@ -1,6 +1,10 @@
 ---
 name: oy-artifacts
 description: Create or revise a document or page the person can reopen in OyMessage.
+metadata:
+  hermes:
+    session_platforms: [oymessage]
+    requires_toolsets: [oymessage]
 ---
 
 # Documents and pages

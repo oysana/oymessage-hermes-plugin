@@ -271,6 +271,8 @@ class DialBudgets:
 
 
 class BridgeIngress:
+    oymessage_ingress = True
+
     def __init__(self, app, *, dashboard, endpoint, settings, launch_home, launch_profile):
         self.app = app
         self.dashboard = dashboard
@@ -903,7 +905,9 @@ class BridgeIngress:
 def install_ingress(dashboard, router, config):
     # This hook is called only while Hermes mounts an explicitly enabled local
     # plugin. Its scoped ingress leaves every other Hermes route alone.
-    if dashboard.middleware_stack is not None or getattr(dashboard.state, "oymessage_bridge_installed", False):
+    if dashboard.middleware_stack is not None or any(
+        getattr(entry.cls, "oymessage_ingress", False) for entry in dashboard.user_middleware
+    ):
         return
     home, launch_profile = current_profile()
     settings = opt_in_settings(config)
@@ -915,4 +919,3 @@ def install_ingress(dashboard, router, config):
         BridgeIngress, dashboard=dashboard, endpoint=endpoint, settings=settings,
         launch_home=home, launch_profile=launch_profile,
     )
-    dashboard.state.oymessage_bridge_installed = True

@@ -1,6 +1,10 @@
 ---
 name: oy-genui
 description: Answer in an OyMessage chat with a native card (oy_present) - comparison, options, plan, checklist, figures, chart, budget, schedule, weather, reading list, draft, form.
+metadata:
+  hermes:
+    session_platforms: [oymessage]
+    requires_toolsets: [oymessage]
 ---
 
 # Cards in the chat
