@@ -1,11 +1,12 @@
-"""Web Push: a paired browser hears that a turn ended or needs the person while none of its tabs is in view.
+"""Web Push: a browser signed in to Hermes hears that a turn ended or needs the person while no tab is in view.
 
 Standards: RFC 8030 (delivery), RFC 8292 (VAPID), RFC 8188 with RFC 8291 (aes128gcm payload encryption). It needs
 only ``cryptography`` (a Hermes dependency) and the standard library; without ``cryptography`` push is off and the
-bridge answers ``/push`` with 404, so the app hides its switch.
+routes answer 404, so the app hides its switch.
 
 State lives in the launch profile's ``oymessage/push.json`` (0600): the VAPID private key, created on first use, and
-at most one subscription per paired device. Neither the key nor a subscription endpoint is ever logged.
+one subscription per signed-in Hermes user and browser. A browser id is random, kept in localStorage by the page and
+not a secret. Neither the key nor a subscription endpoint is ever logged. Push payloads never contain message text.
 """
 
 import base64
@@ -46,16 +47,22 @@ TTL_SECONDS = 24 * 3600
 VAPID_SECONDS = 12 * 3600
 # RFC 8292 asks for a contact; the website is one and names no person.
 VAPID_SUBJECT = "https://oymsg.vercel.app"
-# The browsers' own push services. A paired browser could already run tools, so this is not a privilege line; it keeps
-# the bridge from POSTing to arbitrary hosts a confused page hands it.
+# The browsers' own push services. A signed-in browser could already run tools, so this is not a privilege line; it
+# keeps the plugin from POSTing to arbitrary hosts a confused page hands it.
 PUSH_HOSTS = ("fcm.googleapis.com", "updates.push.services.mozilla.com", ".push.apple.com", ".notify.windows.com")
 B64URL = re.compile(r"[A-Za-z0-9_-]+")
 LANGS = ("ru", "en")
+BROWSER_ID = re.compile(r"^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$")
+LOCAL_OWNER = "local"
+# A visible page keeps its presence for a short time; the page renews it while it is in view.
+PRESENCE_SECONDS = 60.0
+MAX_SUBSCRIPTIONS = 64
 LINES = {
     "done": {"ru": "Ответ готов", "en": "Reply is ready"},
     "choice": {"ru": "Нужен ваш выбор", "en": "Your choice is needed"},
     "question": {"ru": "Агент ждёт вашего ответа", "en": "The agent is waiting for your reply"},
     "approval": {"ru": "Нужно ваше подтверждение", "en": "Your approval is needed"},
+    "test": {"ru": "Уведомления работают", "en": "Notifications work"},
 }
 
 
@@ -154,6 +161,19 @@ def parse_subscription(body):
     return {"endpoint": endpoint, "p256dh": b64u(p256dh), "auth": b64u(auth), "lang": lang}
 
 
+def owner_key(provider="", user_id=""):
+    """The signed-in Hermes user, or one local owner on a loopback Webapp without login."""
+    provider, user_id = str(provider or ""), str(user_id or "")
+    return f"{provider}\0{user_id}" if provider or user_id else LOCAL_OWNER
+
+
+def device_id(owner, browser):
+    """One browser of one signed-in user. The browser id itself is random and not a secret."""
+    if not isinstance(browser, str) or not BROWSER_ID.fullmatch(browser):
+        raise ValueError("browser id must be a UUID")
+    return hashlib.sha256(f"{owner}\0{browser}".encode()).hexdigest()[:32]
+
+
 class _NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
@@ -207,12 +227,18 @@ class PushStore(JsonStore):
     def subscribed(self, device):
         return device in (self._read().get("subscriptions") or {})
 
-    def subscribe(self, device, subscription):
-        """One subscription per device: a new one replaces the old."""
+    def subscribe(self, device, subscription, *, owner=None, browser=None):
+        """One subscription per device: a new one replaces the old and drops another user's row for the same browser."""
         with self._write() as state:
-            state["subscriptions"][device] = {**subscription, "created": now()}
+            rows = state["subscriptions"]
+            for key in [key for key, row in rows.items() if browser is not None and key != device and row.get("browser") == browser]:
+                del rows[key]
+            if device not in rows and len(rows) >= MAX_SUBSCRIPTIONS:
+                oldest = min(rows, key=lambda key: rows[key].get("created") or "")
+                del rows[oldest]
+            rows[device] = {**subscription, "owner": owner, "browser": browser, "created": now()}
 
-    def drop(self, devices=None, *, endpoint=None):
+    def drop(self, devices=None, *, endpoint=None, owner=None):
         """Forget the given devices' subscriptions (all when ``devices`` is None).
 
         With ``endpoint`` a device's subscription goes only while it still names that endpoint, so a push service's
@@ -222,7 +248,12 @@ class PushStore(JsonStore):
             return
         with self._write() as state:
             rows = state["subscriptions"]
-            gone = [key for key in rows if (devices is None or key in devices) and (endpoint is None or rows[key]["endpoint"] == endpoint)]
+            gone = [
+                key for key, row in rows.items()
+                if (devices is None or key in devices)
+                and (endpoint is None or row["endpoint"] == endpoint)
+                and (owner is None or row.get("owner") == owner)
+            ]
             if not gone:
                 raise Unchanged
             for key in gone:
@@ -276,8 +307,13 @@ def asked_choice(messages):
 def message_for(reason, *, agent, title, lang, profile, session_key):
     line = LINES[reason][lang]
     title = " ".join((title or "").split())[:80]
+    # The sender is the agent's own Hermes name, never "Оу" (the app is OyMessage). The default profile without
+    # a display name is "Мой Hermes" / "My Hermes".
+    sender = agent or ("Мой Hermes" if lang == "ru" else "My Hermes")
+    if reason == "test":
+        return {"title": sender, "body": line, "url": "/home", "tag": "oy-test"}
     return {
-        "title": agent, "body": f"{title} · {line}" if title else line,
+        "title": sender, "body": f"{title} · {line}" if title else line,
         "url": f"/chats/hc-{profile}?session={quote(session_key, safe='')}",
         "tag": "oy-" + hashlib.sha256(session_key.encode()).hexdigest()[:20],
     }
@@ -288,58 +324,114 @@ def topic_for(session_key):
     return b64u(hashlib.sha256(session_key.encode()).digest()[:24])
 
 
+def session_profile():
+    """The profile of the calling turn, read from Hermes's task-local session context."""
+    try:
+        from gateway.session_context import get_session_env
+        name = get_session_env("HERMES_SESSION_PROFILE", "")
+        if isinstance(name, str) and name:
+            return name
+    except Exception:
+        pass
+    try:
+        from hermes_constants import get_hermes_home, profile_name_for_home
+        return profile_name_for_home(get_hermes_home()) or "default"
+    except Exception:
+        return ""
+
+
+def locate_session(session_key, profile=None):
+    """(profile, home, session) for a chat of a served profile, through public Hermes storage."""
+    if not isinstance(session_key, str) or not session_key:
+        return None
+    profile = profile or session_profile()
+    if not profile:
+        return None
+    try:
+        from persistence_assembly import profile_scope
+        home = profile_scope(profile=profile).profile_dir
+    except Exception:
+        return None
+    return profile, home, {"session_key": session_key, "title": None}
+
+
+def session_platform(platform=""):
+    try:
+        from gateway.session_context import get_session_env
+        value = get_session_env("HERMES_SESSION_PLATFORM", "")
+        if isinstance(value, str) and value:
+            return value
+    except Exception:
+        pass
+    return platform or ""
+
+
+def cron_delivers_local():
+    try:
+        from cron.plugin_api import delivery_platforms
+        return "local" in (delivery_platforms() or ())
+    except Exception:
+        return False
+
+
 class Hub:
     """Who is looking, and the queue that tells everyone else.
 
-    ``attach``/``set_visible`` follow each bridge socket: a device counts as watching while one of its sockets is
-    connected and its page says it is visible (sockets of older apps never say, so they count as visible). Hooks only
-    enqueue; one daemon thread looks the session up, encrypts and POSTs, so an agent thread never waits on the network.
+    ``presence`` follows the page's visibility reports: a browser counts as watching while its visible report has not
+    expired (a short lease the page renews), and gets no push. Hooks only enqueue; one daemon thread looks the
+    session up, encrypts and POSTs, so an agent thread never waits on the network.
     """
 
-    def __init__(self, launch_home, pairing, profile_of, *, send=None, clock=time.time):
+    def __init__(self, launch_home, *, send=None, clock=time.time):
         self.launch_home = Path(launch_home).resolve()
         self.store = PushStore(self.launch_home)
-        self.pairing = pairing
-        self.profile_of = profile_of
         self.send = send
         self.clock = clock
         self._lock = threading.Lock()
-        self._views = {}
+        self._presence = {}
         self._seen = OrderedDict()
         self._queue = queue.SimpleQueue()
         self._worker = None
 
     def attach(self, device):
-        token = object()
-        with self._lock:
-            self._views.setdefault(device, {})[token] = True
-        return token
+        self.set_presence(device, True)
+        return object()
 
     def set_visible(self, device, token, visible):
-        with self._lock:
-            views = self._views.get(device)
-            if views is not None and token in views:
-                views[token] = bool(visible)
+        self.set_presence(device, visible)
 
     def detach(self, device, token):
+        self.clear_presence(device)
+
+    def set_presence(self, device, visible):
         with self._lock:
-            views = self._views.get(device, {})
-            views.pop(token, None)
-            if not views:
-                self._views.pop(device, None)
+            if visible:
+                self._presence[device] = self.clock() + PRESENCE_SECONDS
+            else:
+                self._presence.pop(device, None)
+
+    def clear_presence(self, device):
+        with self._lock:
+            self._presence.pop(device, None)
 
     def watching(self, device):
         with self._lock:
-            return any(self._views.get(device, {}).values())
+            until = self._presence.get(device)
+            if until is None:
+                return False
+            if until <= self.clock():
+                self._presence.pop(device, None)
+                return False
+            return True
 
-    def turn_finished(self, session_key, messages=None, turn_id=None):
+    def turn_finished(self, session_key, messages=None, turn_id=None, located=None):
         reason = "choice" if asked_choice(messages) else "done"
-        self._enqueue(("turn", session_key, turn_id or object()), session_key, reason)
+        self._enqueue(("turn", session_key, turn_id or object()), session_key, reason, located)
 
-    def needs_person(self, session_key, request_id, kind):
-        self._enqueue(("ask", request_id or object()), session_key, "question" if kind == "clarify" else "approval")
+    def needs_person(self, session_key, request_id, kind, located=None):
+        self._enqueue(("ask", request_id or object()), session_key, "question" if kind == "clarify" else "approval", located)
 
-    def _enqueue(self, key, session_key, reason):
+    def _enqueue(self, key, session_key, reason, located=None):
         if not isinstance(session_key, str) or not session_key:
             return
         with self._lock:
@@ -352,93 +444,102 @@ class Hub:
             if self._worker is None or not self._worker.is_alive():
                 self._worker = threading.Thread(target=self._run, name="oymessage-push", daemon=True)
                 self._worker.start()
-        self._queue.put((session_key, reason))
+        self._queue.put((session_key, reason, located))
 
     def _run(self):
         while True:
-            session_key, reason = self._queue.get()
+            session_key, reason, located = self._queue.get()
             try:
-                self.notify(session_key, reason)
+                self.notify(session_key, reason, located)
             except Exception as exc:  # one failed push must not stop the next
                 logger.warning("OyMessage push failed: %s", type(exc).__name__)
 
     def locate(self, session_key):
-        """(profile, home, runtime session) of a live gateway session the app lists, or None."""
-        try:
-            from tui_gateway import server
-        except ImportError:
-            return None
-        with server._sessions_lock:
-            live = tuple(server._sessions.values())
-        for session in live:
-            if session.get("session_key") != session_key or session.get("pending_hidden") or session.get("room_plumbing"):
-                continue
-            try:
-                home = Path(session.get("profile_home") or self.launch_home).resolve()
-            except (OSError, ValueError):
-                continue
-            profile = self.profile_of(home)
-            if profile:
-                return profile, home, session
-        return None
+        return locate_session(session_key)
 
     def notify(self, session_key, reason, located=None):
-        """Push to every subscribed device that may open the session's profile and is not looking. Returns statuses."""
+        """Push to every subscribed browser that is not looking. Returns statuses."""
         located = located or self.locate(session_key)
         if located is None:
             return {}
         profile, home, session = located
-        moment = self.clock()
-        sessions = self.pairing._read()["sessions"]
-        active = {
-            key: row for key, row in sessions.items()
-            if row.get("kind") != "probe" and not row.get("revoked") and row["expires"] > moment
-        }
-        subscriptions = self.store.subscriptions()
-        stale = set(subscriptions) - set(active)
-        if stale:
-            self.store.drop(stale)  # unpaired, revoked or expired since it subscribed
         agent, title = describe(profile, home, session)
         statuses, vapid = {}, None
-        for device, subscription in subscriptions.items():
-            if device in stale or profile not in active[device]["profiles"] or self.watching(device):
+        for device, subscription in self.store.subscriptions().items():
+            if self.watching(device):
                 continue
             vapid = vapid or self.store.vapid()
             status = deliver(
                 subscription,
                 message_for(reason, agent=agent, title=title, lang=subscription.get("lang", "ru"), profile=profile, session_key=session_key),
-                vapid, urgency="normal" if reason == "done" else "high", topic=topic_for(session_key), send=self.send,
+                vapid, urgency="normal" if reason in ("done", "test") else "high",
+                topic=topic_for(session_key), send=self.send,
             )
             statuses[device] = status
             if status in (404, 410):
                 self.store.drop({device}, endpoint=subscription["endpoint"])
-            # The device ID is listed by `hermes oymessage devices` anyway; the endpoint is a credential and stays out.
+            # The endpoint is a credential and never logged; the derived device id is not reversible.
             logger.info("OyMessage push %s to %s: HTTP %s", reason, device[:8], status)
         return statuses
+
+    def send_test(self, device):
+        """Send one test push to a subscribed browser. Returns its status or None when it is not subscribed."""
+        subscription = self.store.subscriptions().get(device)
+        if subscription is None:
+            return None
+        profile = session_profile() or "default"
+        status = deliver(
+            subscription,
+            message_for("test", agent=agent_name(profile, profile_home(profile)), title="",
+                        lang=subscription.get("lang", "ru"), profile=profile, session_key=""),
+            self.store.vapid(), send=self.send,
+        )
+        if status in (404, 410):
+            self.store.drop({device}, endpoint=subscription["endpoint"])
+        return status
+
+
+def profile_home(profile):
+    try:
+        from persistence_assembly import profile_scope
+        return profile_scope(profile=profile).profile_dir
+    except Exception:
+        return None
+
+
+def agent_name(profile, home):
+    """The agent's own Hermes name from its profile (profile.yaml display_name), never the app's name.
+
+    The default profile without a display name returns "" so message_for can say "Мой Hermes" / "My Hermes".
+    """
+    if home:
+        try:
+            text = (Path(home) / "profile.yaml").read_text(encoding="utf-8")
+            match = re.search(r"^display_name:\s*(.+?)\s*$", text, re.M)
+            if match:
+                value = match.group(1).strip().strip("\"'")
+                if value:
+                    return value
+        except OSError:
+            pass
+    return "" if (profile or "default") == "default" else profile
 
 
 def describe(profile, home, session):
     """The agent's display name and the session's title, best effort."""
-    agent, title = profile, session.get("pending_title") or session.get("title")
-    try:
-        from hermes_cli.profiles import read_profile_meta
-
-        agent = read_profile_meta(home).get("display_name") or profile
-    except Exception:
-        pass
+    title = session.get("pending_title") or session.get("title")
     if not title:
         try:
-            from tui_gateway import server
-
-            with server._session_db(session) as db, server._persistence_for(db) as persistence:
-                title = persistence.sessions.get_title(session["session_key"]) if persistence is not None else None
+            from persistence_assembly import open_persistence_reader
+            with open_persistence_reader(home) as store:
+                title = store.sessions.get_title(session["session_key"])
         except Exception:
             title = None
-    return agent, title if isinstance(title, str) else None
+    return agent_name(profile, home), title if isinstance(title, str) else None
 
 
-# Hermes loads this package twice in one process, under two module names: as the agent plugin (whose hooks see turns)
-# and from the dashboard (whose bridge sees sockets). Both reach the bridge's one Hub through this holder.
+# Hermes loads this package twice in one process: as the agent plugin (whose hooks see turns) and from the dashboard
+# (whose routes and hub hold subscriptions). Both reach the one Hub through this holder.
 def _holder():
     return sys.modules.setdefault("_oymessage_push", types.ModuleType("_oymessage_push"))
 
@@ -451,13 +552,36 @@ def current():
     return getattr(_holder(), "hub", None)
 
 
-def on_turn_end(session_id=None, conversation_history=None, turn_id=None, **_kwargs):
+def start(home):
     hub = current()
-    if hub is not None:
-        hub.turn_finished(session_id, conversation_history, turn_id)
+    if hub is None and AVAILABLE:
+        hub = Hub(home)
+        publish(hub)
+    return hub
 
 
-def on_human_input(session_key=None, request_id=None, kind=None, **_kwargs):
+def on_turn_end(session_id=None, conversation_history=None, turn_id=None, platform=None, **_kwargs):
     hub = current()
-    if hub is not None:
-        hub.needs_person(session_key, request_id, kind)
+    if hub is None or not session_id:
+        return
+    try:
+        from hermes_cli.plugin_session import fork_origin, in_delegated_child
+        if in_delegated_child() or fork_origin():
+            return
+    except Exception:
+        pass
+    kind = session_platform(platform)
+    if kind == "cron" and not cron_delivers_local():
+        return
+    if kind not in ("local", "cron"):
+        return
+    hub.turn_finished(session_id, conversation_history, turn_id, locate_session(session_id))
+
+
+def on_human_input(session_key=None, request_id=None, kind=None, platform=None, **_kwargs):
+    hub = current()
+    if hub is None or not session_key:
+        return
+    if session_platform(platform) != "local":
+        return
+    hub.needs_person(session_key, request_id, kind, locate_session(session_key))

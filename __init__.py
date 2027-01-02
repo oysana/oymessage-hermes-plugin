@@ -8,8 +8,6 @@ from pydantic import ValidationError
 
 from .channel_tools import register_channels
 from .toolset import LIST
-from .chat_command import register_chat_command
-from .pairing import configure_cli
 from .present import SCHEMA as PRESENT_SCHEMA, present, prompt_section as present_prompt
 from .delivery import on_llm_call
 from .panel_prompt import prompt_section as panel_prompt
@@ -40,10 +38,6 @@ def parameters(schema):
 
 
 def register(ctx):
-    ctx.register_cli_command(
-        "oymessage", "Manage the OyMessage browser connection", configure_cli,
-    )
-    register_chat_command(ctx)
     tools = [
         ("oy_panel_list", NoArgs, list_panels,
          "List the panels on the person's Home (Главная), with how much history each holds. Call it before you make a panel: change the one that exists."),
@@ -88,7 +82,7 @@ def register(ctx):
     if register_hook is not None:
         from .push import on_human_input, on_turn_end
 
-        # A paired browser that is not looking gets a push when a turn ends or waits for the person.
+        # A browser that is not looking gets a push when a turn ends or waits for the person.
         for hook, callback in (("post_llm_call", on_turn_end), ("on_human_input_request", on_human_input), ("pre_llm_call", on_llm_call)):
             try:
                 register_hook(hook, callback)

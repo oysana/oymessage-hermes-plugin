@@ -1,0 +1,13 @@
+import{G as e,K as t,S as n,h as r,j as i}from"./web-BXvazTyd.mjs";import{r as a,t as o}from"./document-DPQNSn_f.mjs";var s=i(`<div class=document-html data-document-html=true>`);function c(e,{mode:t,tokens:n}){return`<!doctype html><html lang="ru" data-theme="${t}"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<style>
+:root { color-scheme:${t}; ${Object.entries(n).map(([e,t])=>`${e}:${t};`).join(``)} }
+html { scrollbar-width:none; overscroll-behavior:contain; }
+body { color:var(--text-1); font:var(--t-body); line-height:1.6; margin:0; overflow-wrap:anywhere; }
+img { max-width:100%; height:auto; }
+pre { overflow:auto; }
+h1, h2, h3 { font-weight:500; line-height:1.25; }
+</style>
+</head><body>${e}`}function l(i){let l,u=t(()=>i.html),d=t(()=>i.title);e(()=>[u(),d()],([e,t])=>{if(!l)return;let n=document.createElement(`iframe`);n.srcdoc=o,n.title=t;let r=document.createElement(`iframe`);r.title=t,r.setAttribute(`sandbox`,``),r.referrerPolicy=`no-referrer`;let i=()=>{let t=a(),i=n.contentDocument?.documentElement;i&&(i.style.colorScheme=t.mode),r.srcdoc=c(e,t)};n.addEventListener(`load`,()=>{i(),n.contentDocument?.body.append(r)},{once:!0});let s=new MutationObserver(i);return s.observe(document.documentElement,{attributes:!0,attributeFilter:[`data-theme`]}),l.append(n),()=>{s.disconnect(),n.remove()}});var f=r(s);return n(()=>e=>{l=e},f),f}var u=new Set(`article.aside.blockquote.br.caption.code.dd.div.dl.dt.em.figcaption.figure.footer.h1.h2.h3.h4.h5.h6.header.hr.i.li.main.ol.p.pre.s.section.small.span.strong.sub.sup.table.tbody.td.tfoot.th.thead.tr.ul`.split(`.`)),d=new Set([`script`,`style`,`title`,`noscript`,`template`,`iframe`,`textarea`,`select`]);function f(e){let t=document.createElement(`template`);t.innerHTML=e;let n=e=>document.createTextNode(e);function r(e){if(e.nodeType===Node.TEXT_NODE)return[n(e.textContent??``)];if(!(e instanceof HTMLElement)||d.has(e.localName))return[];let t=e.localName;if(t===`img`){let t=e.getAttribute(`src`)??``,r=e.getAttribute(`alt`)??``;if(!/^data:image\/(png|jpeg|gif|webp);base64,/i.test(t))return[n(r)];let i=document.createElement(`img`);return i.setAttribute(`src`,t),i.setAttribute(`alt`,r),[i]}let i=Array.from(e.childNodes).flatMap(r);if(!u.has(t))return i;let a=document.createElement(t);for(let n of t===`td`||t===`th`?[`colspan`,`rowspan`]:[]){let t=e.getAttribute(n);t!==null&&a.setAttribute(n,t)}return a.append(...i),[a]}return Array.from(t.content.childNodes).flatMap(r)}export{f as n,l as t};

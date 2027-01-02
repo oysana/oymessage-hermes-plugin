@@ -1,7 +1,10 @@
 {
   "name": "oymessage",
   "label": "OyMessage",
+  "description": "OyMessage chats, Home panels and artifacts",
+  "icon": "MessageSquare",
   "version": "1.0.0",
-  "tab": { "hidden": true },
+  "tab": { "path": "/oymessage", "position": "end" },
+  "entry": "dist/index.js",
   "api": "plugin_api.py"
 }

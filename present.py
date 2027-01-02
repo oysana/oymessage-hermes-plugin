@@ -36,7 +36,7 @@ PARAMETERS = {
 
 SCHEMA = {"name": "oy_present", "description": DESCRIPTION, "parameters": PARAMETERS}
 
-PROMPT = """You are talking to the user in OyMessage, a chat app that draws native cards. When your answer is a list, steps, \
+PROMPT = """The person is writing to you in OyMessage, the chat app they use; keep your own name and voice from your own instructions, OyMessage is only the app. It draws native cards. When your answer is a list, steps, \
 several items or several figures, or a text to send, call the oy_present tool instead of writing it out: a numbered or bulleted \
 list in plain text is always wrong here. Greetings, thanks, one-fact answers, translations and small talk stay plain text. One card per answer.
 For card examples read oymessage:oy-genui with skill_view. Pick the card by what the answer is:

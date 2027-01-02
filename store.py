@@ -3,10 +3,10 @@
 A panel is three records with three writers. No call writes another writer's record:
 the agent's spec and the last fresh data in panels.json, and the person's part in mine/<id>.json."""
 
-import fcntl
 import json
 import os
 import tempfile
+import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
@@ -14,6 +14,37 @@ from . import panel_model
 from .panel_jobs import scheduled_run
 from .panel_model import plus
 from .panel_schema import ID, check_op
+
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
+    import msvcrt
+
+
+def wait_for(lock):
+    """Holds the lock file until it is closed, on every system Hermes runs on."""
+    if fcntl:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return
+    while True:
+        try:
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            return
+        except OSError:  # another process holds it
+            time.sleep(0.01)
+
+
+def replace(temporary, path):
+    """Windows refuses to replace a file while somebody reads it, and a read here takes a moment."""
+    for left in range(100, -1, -1):
+        try:
+            return os.replace(temporary, path)
+        except PermissionError:
+            if fcntl or not left:
+                raise
+            time.sleep(0.01)
 
 
 class PanelMissing(LookupError):
@@ -40,7 +71,9 @@ def atomic_write(path, write):
             write(stream)
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(temporary, path)
+        replace(temporary, path)
+        if not hasattr(os, "O_DIRECTORY"):
+            return  # Windows keeps no separate record of a directory to flush
         directory_fd = os.open(path.parent, os.O_DIRECTORY)
         try:
             os.fsync(directory_fd)
@@ -78,7 +111,7 @@ class JsonStore:
         self.lock.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         lock_fd = os.open(self.lock, os.O_CREAT | os.O_RDWR, 0o600)
         with os.fdopen(lock_fd, "r+") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
+            wait_for(lock)
             yield
 
     def _save(self, state):
@@ -241,7 +274,9 @@ class PanelStore(JsonStore):
         """The person's own name for a panel wins over the agent's."""
         return ((self.mine(panel["id"]).read()["prefs"].get("title") or {}).get("value")) or panel["title"]
 
-    def _refuse_twin(self, state, fields):
+    def refuse_twin(self, fields, state=None):
+        state = state or self.read()
+
         def plain(title):
             return " ".join(title.casefold().split())
 
@@ -262,7 +297,7 @@ class PanelStore(JsonStore):
             panel_id = fields["id"]
             old = state["panels"].get(panel_id)
             if old is None:
-                self._refuse_twin(state, fields)
+                self.refuse_twin(fields, state)
             retired = {*(old["retired"] if old else ()), *retire}
             self._check_history(panel_id, {**fields, "retire": retired, "carry": carry})
             if carry:

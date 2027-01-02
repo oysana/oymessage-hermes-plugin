@@ -1,0 +1,1 @@
+function e(e){return e?`/documents?${new URLSearchParams({agent:e})}`:`/documents`}function t({id:e,owner:t},n){let r=new URLSearchParams;return t.kind===`hermes`?r.set(`profile`,t.profile):r.set(`demoAgent`,t.agent),n&&r.set(`agent`,n),`/documents/${e}?${r}`}export{e as n,t};

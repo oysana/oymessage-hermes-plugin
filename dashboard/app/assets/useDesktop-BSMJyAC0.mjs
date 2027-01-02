@@ -1,0 +1,1 @@
+import{t as e}from"./fromSource-BeSYcw88.mjs";var t=typeof matchMedia==`function`?matchMedia(`(min-width: 1024px)`):void 0,n={read:()=>!!t?.matches,subscribe:e=>(t?.addEventListener(`change`,e),()=>t?.removeEventListener(`change`,e))};function r(){return e(n)}export{r as t};

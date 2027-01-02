@@ -9,6 +9,18 @@ TOOLSET = "oymessage"
 LIST = "cli"  # Hermes gives a chat made by a client of its own server the tools of this list
 
 
+def enabled(config):
+    plugins = config.get("plugins") or {}
+    if not isinstance(plugins, dict):
+        return False
+    enabled_names = plugins.get("enabled")
+    disabled_names = plugins.get("disabled")
+    return (
+        isinstance(enabled_names, list) and "oymessage" in enabled_names
+        and (not isinstance(disabled_names, list) or "oymessage" not in disabled_names)
+    )
+
+
 def agent_tools(config) -> str:
     """on, left_out (the saved list was made without them) or disabled (agent.disabled_toolsets)."""
     if TOOLSET in names((config.get("agent") or {}).get("disabled_toolsets")):

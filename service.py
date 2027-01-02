@@ -6,20 +6,22 @@ import hashlib
 import json
 import logging
 import threading
+from contextlib import contextmanager
 from contextvars import copy_context
 from datetime import date
 from uuid import uuid4
 
 from pydantic import Field, JsonValue, ValidationError, field_validator, model_validator
 
-from . import panel_model, sources
+from . import panel_model, roles, sources
 from .openui import panel_doubt
 from .panel_jobs import HermesJobs, health, utc
 from .panel_schema import (
     DATA_SHAPES, KINDS, Day, EntityId, PanelId, PanelUpsert, Sent, Text, Tile, check_data, place_args,
 )
 from .sources import Args, PANEL_DATA_SOURCE, SOURCE_IDS, SOURCES, SourceDenied, SourceUnavailable
-from .store import BIN_DAYS, PanelMissing, PanelStore, now
+from .store import BIN_DAYS, PanelMissing, PanelStore, RevisionConflict, now
+from .toolset import enabled
 
 log = logging.getLogger(__name__)
 WIRE_APPLIED = 500  # as many ids as one call may bring, so a browser never counts a confirmed tap twice
@@ -39,12 +41,61 @@ def current_store():
     return PanelStore(home, profile, HermesJobs(home))
 
 
-def today():
+def other_stores():
+    """(home, store) of every other profile whose Home panels the person sees."""
+    from hermes_cli.config import read_user_config_raw
+    from hermes_cli.profiles import get_profile_dir, list_profile_names
+
+    mine = current_profile()[0].resolve()
+    found = []
+    for profile in list_profile_names():
+        home = get_profile_dir(profile)
+        store = PanelStore(home, profile, HermesJobs(home))
+        if home.resolve() == mine or store.stamp() is None:
+            continue
+        try:
+            if enabled(read_user_config_raw(home / "config.yaml")):
+                store.read()
+                found.append((home, store))
+        except Exception:
+            log.warning("OyMessage cannot read the panels of %s", profile, exc_info=True)
+    return found
+
+
+@contextmanager
+def acting_in(home):
+    """The holder of the Oy role works on another profile's panel: its sources, settings and schedule are that profile's.
+    Hermes functions used: ``hermes_constants.set_hermes_home_override`` and ``reset_hermes_home_override``."""
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+
+    token = set_hermes_home_override(home)
     try:
-        from hermes_time import now as local_now
-    except ImportError:
-        return date.today().isoformat()
-    return local_now().date().isoformat()
+        yield
+    finally:
+        reset_hermes_home_override(token)
+
+
+@contextmanager
+def store_of(panel_id):
+    """The store a tool call works on: the caller's own, and for the holder of the role the one that has this id."""
+    own = current_store()
+    if panel_id in own.read()["panels"] or not roles.holds("panels", current_profile()[0]):
+        yield own
+        return
+    owners = [(home, store) for home, store in other_stores() if panel_id in store.read()["panels"]]
+    if len(owners) > 1:
+        names = ", ".join(store.profile for _, store in owners)
+        raise RevisionConflict(f"Several agents have a panel {panel_id!r}: {names}. Ask the person to delete the ones they do not need")
+    if not owners:
+        yield own
+        return
+    home, store = owners[0]
+    with acting_in(home):
+        yield store
+
+
+def today():
+    return date.today().isoformat()
 
 
 # ---- live data: the plugin reads it, no model turn ----
@@ -254,70 +305,83 @@ def _held(mine):
     return {key: value for key, value in (("days", len(days)), ("marks", marks), ("values", len(mine["vars"]))) if value}
 
 
-def list_panels(_args):
-    store = current_store()
+def _listed(store):
     view = panels_view(store)
-    thrown = {item["id"]: item for item in view["bin"]}
-    panels = [{"id": panel["id"], "kind": panel["kind"], "title": store.title(panel), "history": _held(panel["mine"]),
+    panels = [{"id": panel["id"], "kind": panel["kind"], "title": store.title(panel), "agent": store.profile, "history": _held(panel["mine"]),
                "health": panel["health"]["kind"], "updatedAt": panel["updatedAt"]} for panel in view["panels"]]
-    return {"panels": panels, "bin": [{key: item[key] for key in ("id", "kind", "title", "by", "until")} for item in thrown.values()]}
+    return panels, [{"agent": store.profile, **{key: item[key] for key in ("id", "kind", "title", "by", "until")}} for item in view["bin"]]
+
+
+def list_panels(_args):
+    panels, thrown = _listed(current_store())
+    mine = roles.holds("panels", current_profile()[0])
+    for home, store in other_stores() if mine else ():
+        with acting_in(home):
+            more, gone = _listed(store)
+        panels += more
+        thrown += gone
+    return {"oy": {"agent": roles.holder("panels"), "you": mine}, "panels": panels, "bin": thrown}
 
 
 def read_panel(args):
-    store = current_store()
-    if args.version is not None:
-        for panel in store.versions(args.id):
-            if panel["version"] == args.version:
-                return panel
-        raise PanelMissing(args.id)
-    store.get(args.id)
-    panel = next((item for item in panels_view(store)["panels"] if item["id"] == args.id), None)
-    if panel is None:
-        return {"id": args.id, "inBin": True, "note": "Only the person takes a panel out of the bin, or oy_panel_upsert with this id"}
-    mine = panel["mine"]
-    since = args.since or panel_model.plus(now(), days=-READ_DAYS)[:10]
-    recent = {
-        "counts": {item: {day: count for day, count in days.items() if day >= since} for item, days in mine["counts"].items()},
-        "marks": {mark: [item for item, cell in cells.items() if cell["value"]] for mark, cells in mine["marks"].items()},
-        "entries": {key: {"day": row["day"], "by": row["actor"], **row["entry"]} for key, row in mine["entries"].items()
-                    if "dropped" not in row and (row["day"] >= since or row["entry"]["type"] in ("own", "note"))},
-        "settings": {name: cell["value"] for name, cell in mine["prefs"].items()},
-        "values": {name: cell["value"] for name, cell in mine["vars"].items()},
-    }
-    return {**{key: value for key, value in panel.items() if key not in ("mine", "rev", "agent")},
-            "history": _held(mine), "since": since, "person": {key: value for key, value in recent.items() if value}}
+    with store_of(args.id) as store:
+        if args.version is not None:
+            for panel in store.versions(args.id):
+                if panel["version"] == args.version:
+                    return panel
+            raise PanelMissing(args.id)
+        store.get(args.id)
+        panel = next((item for item in panels_view(store)["panels"] if item["id"] == args.id), None)
+        if panel is None:
+            return {"id": args.id, "inBin": True, "note": "Only the person takes a panel out of the bin, or oy_panel_upsert with this id"}
+        mine = panel["mine"]
+        since = args.since or panel_model.plus(now(), days=-READ_DAYS)[:10]
+        recent = {
+            "counts": {item: {day: count for day, count in days.items() if day >= since} for item, days in mine["counts"].items()},
+            "marks": {mark: [item for item, cell in cells.items() if cell["value"]] for mark, cells in mine["marks"].items()},
+            "entries": {key: {"day": row["day"], "by": row["actor"], **row["entry"]} for key, row in mine["entries"].items()
+                        if "dropped" not in row and (row["day"] >= since or row["entry"]["type"] in ("own", "note"))},
+            "settings": {name: cell["value"] for name, cell in mine["prefs"].items()},
+            "values": {name: cell["value"] for name, cell in mine["vars"].items()},
+        }
+        return {**{key: value for key, value in panel.items() if key not in ("mine", "rev", "agent")},
+                "history": _held(mine), "since": since, "person": {key: value for key, value in recent.items() if value}}
 
 
 def upsert(args):
-    store = current_store()
-    panel, restored = store.upsert(
-        args.record(), data=args.data, retire=args.retire, carry=[move.model_dump(by_alias=True) for move in args.carry], pin=args.pin, tile=args.tile,
-    )
-    answer = {"ok": True, "id": panel["id"], "kind": panel["kind"], "title": panel["title"], "version": panel["version"]}
-    if restored:
-        answer["note"] = "It was in the bin and is back on Home with its history"
-    if panel["kind"] == "program" and (doubt := panel_doubt(panel["spec"]["program"])):
-        answer["warning"] = f"Saved, but a part of it may not draw. {doubt}"
-    source = panel["source"]["type"]
-    run = store.get(panel["id"])[1]
-    if source == "live":
-        run = refresh_live(store, panel)
-        if run.get("triedAt", "") > run.get("freshAt", ""):
-            answer["warning"] = f"The source could not be read now ({run['reason']}). OyMessage tries again by itself"
-    elif source == "agent" and not (store.jobs and store.jobs.available()):
-        answer["warning"] = "This Hermes has no schedules OyMessage can make, so nothing will refresh the panel. Tell the person"
-    elif source == "agent" and not (run and "data" in run):
-        answer["next"] = f"The panel is empty until {store.jobs.following(panel['source']['cron']) or 'the first run'}. Get the data now and call oy_panel_data_put with it"
-    return answer
+    roles.require("panels", current_profile()[0])
+    with store_of(args.id) as store:
+        if args.id not in store.read()["panels"]:
+            for _, other in other_stores():
+                other.refuse_twin(args.record())
+        panel, restored = store.upsert(
+            args.record(), data=args.data, retire=args.retire, carry=[move.model_dump(by_alias=True) for move in args.carry], pin=args.pin, tile=args.tile,
+        )
+        answer = {"ok": True, "id": panel["id"], "kind": panel["kind"], "title": panel["title"], "version": panel["version"]}
+        if restored:
+            answer["note"] = "It was in the bin and is back on Home with its history"
+        if panel["kind"] == "program" and (doubt := panel_doubt(panel["spec"]["program"])):
+            answer["warning"] = f"Saved, but a part of it may not draw. {doubt}"
+        source = panel["source"]["type"]
+        run = store.get(panel["id"])[1]
+        if source == "live":
+            run = refresh_live(store, panel)
+            if run.get("triedAt", "") > run.get("freshAt", ""):
+                answer["warning"] = f"The source could not be read now ({run['reason']}). OyMessage tries again by itself"
+        elif source == "agent" and not (store.jobs and store.jobs.available()):
+            answer["warning"] = "This Hermes has no schedules OyMessage can make, so nothing will refresh the panel. Tell the person"
+        elif source == "agent" and not (run and "data" in run):
+            answer["next"] = f"The panel is empty until {store.jobs.following(panel['source']['cron']) or 'the first run'}. Get the data now and call oy_panel_data_put with it"
+        return answer
 
 
 def put_data(args):
-    store = current_store()
-    if args.failed:
-        store.put_failure(args.id, args.failed)
-        return {"ok": True, "id": args.id, "kept": "The panel keeps its last good data and says it could not refresh"}
-    run = store.put_data(args.id, lambda panel: check_data(panel["kind"], args.data))
-    return {"ok": True, "id": args.id, "freshAt": run["freshAt"], "staleAfter": run["staleAfter"]}
+    with store_of(args.id) as store:
+        if args.failed:
+            store.put_failure(args.id, args.failed)
+            return {"ok": True, "id": args.id, "kept": "The panel keeps its last good data and says it could not refresh"}
+        run = store.put_data(args.id, lambda panel: check_data(panel["kind"], args.data))
+        return {"ok": True, "id": args.id, "freshAt": run["freshAt"], "staleAfter": run["staleAfter"]}
 
 
 REFUSALS = {
@@ -331,7 +395,8 @@ def log_ops(args):
     """An agent may leave out the id and the time; it says the day when it is not today."""
     moment = now()
     ops = [{"id": f"log-{uuid4()}", "at": moment, "day": today(), **op} for op in args.ops]
-    mine, refused = current_store().put_ops(args.id, ops, "agent")
+    with store_of(args.id) as store:
+        mine, refused = store.put_ops(args.id, ops, "agent")
     answer = {"ok": not refused, "logged": [op["id"] for op in ops if op["id"] not in {item["id"] for item in refused}]}
     if refused:
         answer["refused"] = [{"op": next((op.get("op") for op in ops if op["id"] == item["id"]), None), "why": item.get("detail") or REFUSALS[item["why"]]} for item in refused]
@@ -339,88 +404,10 @@ def log_ops(args):
 
 
 def delete(args):
-    current_store().throw(args.id, "agent")
+    roles.require("panels", current_profile()[0])
+    with store_of(args.id) as store:
+        store.throw(args.id, "agent")
     return {"ok": True, "id": args.id, "bin": f"Off Home. The person can bring it back for {BIN_DAYS} days, with its history"}
-
-
-# ---- a tab that still runs the site from before the kinds; remove with the release after this one ----
-
-class AppStatePut(Args):
-    state: JsonValue
-    rev: int = Field(ge=1)
-
-    @field_validator("state")
-    @classmethod
-    def check_size(cls, value):
-        try:
-            size = len(json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8"))
-        except (ValueError, UnicodeError, RecursionError) as exc:
-            raise ValueError("Mini app state must be valid UTF-8 JSON") from exc
-        if size > 64 * 1024:
-            raise ValueError("Mini app state exceeds 64 KiB")
-        return value
-
-
-def old_view(store):
-    view = panels_view(store)
-    return {"rev": view["rev"] + sum(panel["mine"]["rev"] for panel in view["panels"]), "layout": view["layout"],
-            "panels": [_old_panel(panel) for panel in view["panels"]]}
-
-
-def _old_panel(panel):
-    title = (panel["mine"]["prefs"].get("title") or {}).get("value") or panel["title"]
-    base = {key: panel[key] for key in ("id", "icon", "agent", "createdAt", "updatedAt")}
-    base |= {"title": title, "size": "M", "refresh": {"onOpen": True}, "rev": panel["rev"] + panel["mine"]["rev"], "grants": panel["spec"].get("grants", [])}
-    if panel["kind"] == "program":
-        return {**base, "kind": "genui", "program": panel["spec"]["program"], **({"miniapp": True} if panel["spec"].get("miniapp") else {})}
-    if panel["kind"] == "app":
-        return {**base, "kind": "app", "appBundle": {"html": panel["spec"]["html"], "version": panel["version"]}}
-    if panel["kind"] == "facts" and (panel["data"] or {}).get("view"):
-        return {**base, "kind": "data", "grants": [PANEL_DATA_SOURCE], "view": panel["data"]["view"]}
-    return {**base, "kind": "genui", "program": 'root = Card([TextContent("Обновите страницу, чтобы увидеть эту панель · Reload the page to see this panel")])'}
-
-
-def old_put(body):
-    """The old site sends a whole panel to rename it or to undo a deletion. Its copy of the program may be weeks old, so
-    only the title is taken."""
-    store = current_store()
-    panel_id = body.get("id")
-    state = store.read()
-    if panel_id in state["panels"]:
-        store.restore(panel_id)
-        title = body.get("title")
-        if isinstance(title, str) and title.strip() and title.strip() != store.title(state["panels"][panel_id]):
-            op = {"op": "pref", "name": "title", "value": title, "id": f"old-{uuid4()}", "at": now(), "day": today()}
-            store.put_ops(panel_id, [op], "person")
-    else:
-        panel_id = upsert(PanelUpsert.model_validate({"id": f"pn-{uuid4()}", **body}))["id"]
-    return next(panel for panel in old_view(store)["panels"] if panel["id"] == panel_id)
-
-
-def old_state(panel_id):
-    store = current_store()
-    kind = store.get(panel_id)[0]["kind"]
-    if kind not in ("program", "app"):
-        raise PanelMissing(panel_id)
-    held = {name: cell["value"] for name, cell in store.mine(panel_id).read()["vars"].items()}
-    bare = held.pop("", None)
-    return {"state": bare if bare is not None else held or None}
-
-
-def old_put_state(panel_id, args):
-    before = old_state(panel_id)["state"]
-    store = current_store()
-
-    def cells(value):
-        return value if isinstance(value, dict) else {} if value is None else {"": value}
-
-    had, has = cells(before), cells(args.state)
-    changed = {name: value for name, value in has.items() if name not in had or json.dumps(had[name]) != json.dumps(value)}
-    if store.get(panel_id)[0]["kind"] == "app":  # a page drops its own keys; a program never does
-        changed |= {name: None for name, value in had.items() if name not in has and value is not None}
-    store.put_ops(panel_id, [{"op": "var", "name": name, "value": value, "id": f"old-{uuid4()}", "at": now(), "day": today()}
-                             for name, value in changed.items()], "person")
-    return old_state(panel_id)
 
 
 # ---- read-only queries of programs and pages ----

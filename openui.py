@@ -355,7 +355,7 @@ def validate_call(call, statement, grants):
 
 # openuiChatLibrary's own JSON schema, generated with the references by app/v1/scripts/generate-openui-prompt.mjs, and the
 # twelve cards, each of which may also stand inside a Card.
-CHAT_SCHEMA = {**json.loads(Path(__file__).with_name("openui-chat-schema.json").read_text()), **CARD_SCHEMA}
+CHAT_SCHEMA = {**json.loads(Path(__file__).with_name("openui-chat-schema.json").read_text(encoding="utf-8")), **CARD_SCHEMA}
 CHAT_SCHEMA["Card"]["properties"]["children"]["items"]["anyOf"] += [{"$ref": f"#/$defs/{name}"} for name in CARDS]
 CHAT_ACTIONS = {"Action", "@ToAssistant", "@OpenUrl", "@Set", "@Reset"}
 CHAT_PROGRAM_LIMIT = 16000

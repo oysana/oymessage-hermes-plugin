@@ -5,9 +5,10 @@ import json
 import sys
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
+from fastapi.responses import JSONResponse
 from hermes_cli.config import read_user_config_raw
-from pydantic import ValidationError
+from pydantic import BaseModel, ConfigDict, ValidationError
 from starlette.responses import Response
 
 # Hermes loads dashboard modules by file path, outside their agent plugin package.
@@ -18,18 +19,26 @@ package = importlib.util.module_from_spec(spec)
 sys.modules[package_name] = package
 spec.loader.exec_module(package)
 service = sys.modules[f"{package_name}.service"]
+roles = sys.modules[f"{package_name}.roles"]
 sources = sys.modules[f"{package_name}.sources"]
 store_module = sys.modules[f"{package_name}.store"]
 toolset = sys.modules[f"{package_name}.toolset"]
 workspace = sys.modules[f"{package_name}.workspace"]
-bridge = __import__(f"{package_name}.bridge", fromlist=["install_ingress"])
+push = sys.modules.get(f"{package_name}.push") or importlib.import_module(f"{package_name}.push")
+
+
+enabled = toolset.enabled
+
 
 def require_enabled_profile():
-    if not bridge.enabled(read_user_config_raw()):
+    if not enabled(read_user_config_raw()):
         raise HTTPException(404, "Plugin not found")
 
 
 router = APIRouter(dependencies=[Depends(require_enabled_profile)])
+
+if push.AVAILABLE:
+    push.start(service.current_profile()[0])
 
 
 def result(handler, *args):
@@ -50,13 +59,10 @@ def result(handler, *args):
 
 
 @router.get("/panels")
-def list_panels(model: int = 1, if_none_match: str | None = Header(default=None)):
-    """`model=2` asks for the panels with their data, health and the person's part. A tab from before them asks without it."""
+def list_panels(if_none_match: str | None = Header(default=None)):
+    """The panels with their data, health and the person's part."""
     store = service.current_store()
-    if model >= 2:
-        view = {**service.panels_view(store), "agentTools": toolset.agent_tools(read_user_config_raw())}
-    else:
-        view = service.old_view(store)
+    view = {**service.panels_view(store), "agentTools": toolset.agent_tools(read_user_config_raw())}
     tag = service.etag(view)
     # The browser keeps the answer and asks again each time, so an unchanged Home costs an empty reply.
     headers = {"ETag": tag, "Cache-Control": "private, no-cache", "Vary": "Authorization"}
@@ -92,36 +98,29 @@ def delete_panel(id: service.PanelId, forever: bool = False):
     return {"id": id}
 
 
+class RolesPut(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    oy: str
+
+
+@router.get("/roles")
+def get_roles():
+    return roles.holders()
+
+
+@router.put("/roles")
+def put_roles(body: RolesPut):
+    """The person's own act. No agent tool calls it."""
+    try:
+        return roles.assign("oy", body.oy)
+    except roles.ProfileMissing as exc:
+        raise HTTPException(404, "Profile not found") from exc
+
+
 @router.post("/query")
 def run_query(body: service.Query):
     return result(service.query, body)
-
-
-# A tab that still runs the site from before the kinds. Remove these with the release after this one.
-
-@router.put("/panels")
-def old_put_panel(body: dict):
-    return result(service.old_put, body)
-
-
-@router.put("/apps")
-def old_put_app(body: dict):
-    return result(service.old_put, {**body, "kind": "app"})
-
-
-@router.delete("/apps")
-def old_delete_app(id: service.PanelId):
-    return delete_panel(id)
-
-
-@router.get("/apps/{app_id}/state")
-def old_get_state(app_id: service.PanelId):
-    return result(service.old_state, app_id)
-
-
-@router.put("/apps/{app_id}/state")
-def old_put_state(app_id: service.PanelId, body: service.AppStatePut):
-    return result(service.old_put_state, app_id, body)
 
 
 def space_store():
@@ -238,9 +237,91 @@ def put_settings(body: workspace.SettingsPut):
     return workspace_result(setting_store().put, body)
 
 
+# Web Push: one subscription per signed-in Hermes user and browser. The browser id comes from the page's
+# localStorage and is not a secret; the owner comes from Hermes' own sign-in session.
 
-# Hermes v0.23.4 applies its same-origin boundary before every plugin WS
-# router. Opt in at startup to a separate, path-limited browser ingress.
-from hermes_cli.web_server import app as _dashboard
+class PushSubscription(BaseModel):
+    browser: str
+    endpoint: str
+    keys: dict
+    lang: str = "ru"
 
-bridge.install_ingress(_dashboard, router, read_user_config_raw())
+
+class PushPresence(BaseModel):
+    browser: str
+    visible: bool
+
+
+class PushTest(BaseModel):
+    browser: str
+
+
+def push_hub():
+    engine = push.current()
+    if engine is None or not push.AVAILABLE:
+        raise HTTPException(404, "Push is not available")
+    return engine
+
+
+def request_owner(request: Request):
+    session = getattr(request.state, "session", None)
+    if session is None:
+        return push.LOCAL_OWNER
+    return push.owner_key(getattr(session, "provider", ""), getattr(session, "user_id", ""))
+
+
+def request_device(request: Request, browser: str):
+    try:
+        return push.device_id(request_owner(request), browser)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@router.get("/push")
+def get_push(request: Request, browser: str = Query(min_length=1)):
+    engine = push_hub()
+    device = request_device(request, browser)
+    return JSONResponse(
+        {"publicKey": engine.store.vapid().public_key, "subscribed": engine.store.subscribed(device)},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@router.put("/push")
+def put_push(request: Request, body: PushSubscription):
+    engine = push_hub()
+    device = request_device(request, body.browser)
+    try:
+        subscription = push.parse_subscription(body.model_dump())
+    except (ValueError, TypeError) as exc:
+        raise HTTPException(422, "Not a browser push subscription") from exc
+    owner = request_owner(request)
+    engine.store.subscribe(device, subscription, owner=owner, browser=body.browser)
+    return Response(status_code=204)
+
+
+@router.delete("/push")
+def delete_push(request: Request, browser: str = Query(min_length=1)):
+    engine = push_hub()
+    device = request_device(request, browser)
+    engine.store.drop({device})
+    engine.clear_presence(device)
+    return Response(status_code=204)
+
+
+@router.put("/push/presence")
+def put_presence(request: Request, body: PushPresence):
+    engine = push_hub()
+    device = request_device(request, body.browser)
+    engine.set_presence(device, body.visible)
+    return Response(status_code=204)
+
+
+@router.post("/push/test")
+def post_push_test(request: Request, body: PushTest):
+    engine = push_hub()
+    device = request_device(request, body.browser)
+    status = engine.send_test(device)
+    if status is None:
+        raise HTTPException(404, "This browser is not subscribed")
+    return {"status": status}

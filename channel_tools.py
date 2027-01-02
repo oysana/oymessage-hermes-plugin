@@ -2,9 +2,27 @@
 
 import re
 
-from .delivery import SECTIONS
-from .present import OYMESSAGE_CLIENT, from_app, present, render_card
+from . import roles, service
+from .delivery import SECTIONS, TEAMMATE_SECTIONS, untold
+from .present import OYMESSAGE_CLIENT, from_app, present, render_card, turn_client_name
 from .toolset import missing
+
+TEAMMATE = "teammate"  # the source of a turn that another agent's message_agent started in the holder's main chat
+LOCAL_PLATFORMS = ("desktop", "tui", "cli")  # what Hermes calls a main chat; a messaging channel has its own name
+ROLE_TOOLS = ("oy_panel_upsert", "oy_panel_delete")
+_SIGNED = re.compile(r"Message from 🤖 [^\n]*? \(@([\w-]+)\): ")
+
+
+def from_teammate(platform, message):
+    """Hermes signs a message_agent delivery in its text and names no client. The same words typed by the person in a local
+    chat of the holder open the panel tools of the agent that has the right to them, and nothing to any other agent."""
+    signed = _SIGNED.match(message) if platform in LOCAL_PLATFORMS and isinstance(message, str) else None
+    if not signed or turn_client_name():
+        return False
+    from hermes_cli.profiles import list_profile_names
+
+    return signed[1] in ("hermes", *list_profile_names()) and roles.holds("panels", service.current_profile()[0])
+
 
 _SECTION = re.compile(
     r"\noymessage tools \((\d+)\):((?:\n- oy_\w+(?:: [^\n]*)?)+|\noy_\w+(?:, oy_\w+)*)"
@@ -130,6 +148,8 @@ def _filter_skills(text, panel):
 def client_tools(owned, *, request, platform="", **_context):
     if platform == "oymessage-panel":
         hidden = {"oy_present"}
+    elif platform == TEAMMATE:
+        hidden = {name for name in owned if not name.startswith("oy_panel_")}
     elif platform == "cron":
         hidden = owned - {"oy_panel_data_put"}
     elif from_app(platform):
@@ -137,7 +157,7 @@ def client_tools(owned, *, request, platform="", **_context):
     else:
         hidden = owned
     original = request
-    request = _system(request, lambda value: _filter_skills(value, platform == "oymessage-panel"))
+    request = _system(request, lambda value: _filter_skills(value, platform in ("oymessage-panel", TEAMMATE)))
     config = request.get("toolConfig")
     bedrock = isinstance(config, dict)
     tools = (config if bedrock else request).get("tools")
@@ -172,25 +192,41 @@ def register_channels(ctx, owned):
     from threading import Lock
 
     grants = OrderedDict()
+    asked = OrderedDict()  # turns a teammate's message started
     lock = Lock()
+
+    def keep(where, key, value):
+        where[key] = value
+        if len(where) > 512:
+            where.popitem(last=False)
+
+    def opening(*, session_id="", turn_id="", platform="", user_message="", conversation_history=(), **_):
+        if missing() or not from_teammate(platform, user_message):
+            return None
+        with lock:
+            keep(asked, (session_id, turn_id), True)
+        return untold(TEAMMATE_SECTIONS, session_id, conversation_history)
 
     def outgoing(*, request, platform="", session_id="", turn_id="", task_id="", **_):
         if session_id and turn_id:
             key = (session_id, task_id or turn_id)
             with lock:
+                if (session_id, turn_id) in asked and platform in LOCAL_PLATFORMS:
+                    platform = TEAMMATE
                 grants.pop(key, None)
-                if from_app(platform) or platform in ("oymessage-panel", "cron"):
-                    grants[key] = (turn_id, platform if platform in ("oymessage-panel", "cron") else OYMESSAGE_CLIENT)
-                    if len(grants) > 512:
-                        grants.popitem(last=False)
+                if from_app(platform) or platform in ("oymessage-panel", "cron", TEAMMATE):
+                    keep(grants, key, (turn_id, platform if platform in ("oymessage-panel", "cron", TEAMMATE) else OYMESSAGE_CLIENT))
         return client_tools(owned, request=request, platform=platform)
 
     def check(*, tool_name, session_id="", turn_id="", task_id="", **_):
         if tool_name not in owned:
             return None
+        if tool_name in ROLE_TOOLS and (why := roles.refusal("panels", service.current_profile()[0])):
+            return {"action": "block", "message": why}
         with lock:
             turn, source = grants.get((session_id, task_id or turn_id), (None, None))
         if (source is None or turn != turn_id or (source == "cron" and tool_name != "oy_panel_data_put")
+                or (source == TEAMMATE and not tool_name.startswith("oy_panel_"))
                 or (tool_name == "oy_present" and source != OYMESSAGE_CLIENT)):
             return {"action": "block", "message": "OyMessage tool unavailable for this turn. Answer in plain text."}
         return None
@@ -204,4 +240,5 @@ def register_channels(ctx, owned):
 
     ctx.register_middleware("llm_request", outgoing)
     ctx.register_hook("pre_tool_call", check)
+    ctx.register_hook("pre_llm_call", opening)
     return show

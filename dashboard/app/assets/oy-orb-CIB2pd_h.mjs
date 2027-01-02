@@ -1,0 +1,1 @@
+var e=`/dashboard-plugins/oymessage/app/assets/oy-orb-9Ljn3lKc.png`;export{e as t};

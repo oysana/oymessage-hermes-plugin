@@ -1,0 +1,1 @@
+import{t as e}from"./fromSource-BeSYcw88.mjs";var t=new Set,n=new Set,r=()=>n.forEach(e=>e()),i=e=>(n.add(e),()=>{n.delete(e)});function a(n){let a=typeof n==`function`?n:()=>n,o=e({read:()=>t.has(a()),subscribe:i});return{get pending(){return o()},run:async e=>{let n=a();if(!t.has(n)){t.add(n),r();try{await e()}finally{t.delete(n),r()}}}}}export{a as t};

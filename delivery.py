@@ -3,19 +3,25 @@
 Hermes freezes each chat's system prompt. A chat may have just the card instructions,
 or neither section. Hermes keeps injected context with the user message until compaction."""
 
-from .panel_prompt import PANEL_PROMPT
+from .panel_prompt import PANEL_PROMPT, ROLE_PROMPT
 from .present import OYMESSAGE_CLIENT, PROMPT, from_app
 from .sources import session_store
 from .toolset import missing
 
 SECTIONS = {PROMPT.partition(",")[0]: PROMPT, PANEL_PROMPT.partition(".")[0]: PANEL_PROMPT}
+# A teammate's request reaches the holder's main chat, which another client may have made before it knew of panels or the role.
+TEAMMATE_SECTIONS = {PANEL_PROMPT.partition(".")[0]: PANEL_PROMPT, ROLE_PROMPT.partition(".")[0]: ROLE_PROMPT}
 
 
 def on_llm_call(session_id="", conversation_history=(), platform="", **_turn):
     if platform != OYMESSAGE_CLIENT or not from_app(platform) or missing():
         return None
-    needed = SECTIONS
-    for message in conversation_history or ():
+    return untold(SECTIONS, session_id, conversation_history)
+
+
+def untold(needed, session_id, history):
+    """The sections this chat was not told yet, as context for the message that runs now."""
+    for message in history or ():
         if not isinstance(message, dict) or message.get("role") != "user":
             continue
         text = str(message.get("api_content") or message.get("content"))

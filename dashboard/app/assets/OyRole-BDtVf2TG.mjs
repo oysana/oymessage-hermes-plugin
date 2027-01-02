@@ -1,0 +1,1 @@
+import{B as e,U as t,h as n,j as r,w as i,y as a}from"./web-BXvazTyd.mjs";import{Qt as o}from"./store-DZ7dosEw.mjs";import{s}from"./navigation-CcJOL0vm.mjs";var c=r(`<span class=oy-role>`);function l(r){let l=s(e=>o(r.party,e.settings.lang));return t(e,{get when(){return l()},children:e=>(()=>{var t=n(c);return a(t,i(()=>e())),t})()})}export{l as t};

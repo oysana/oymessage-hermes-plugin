@@ -13,6 +13,12 @@ A panel stays on Home for months and keeps everything the person does in it.
 You say what it is. OyMessage draws it, saves every tap and shows how fresh
 the data are.
 
+Only the agent with the Oy role makes, changes and deletes panels.
+`oy_panel_list` says under `oy` who it is. If it is not you, ask that agent
+once with `message_agent` and give the full definition: id, kind, title, spec,
+source. If it is you, you manage every agent's panels, and a teammate may ask
+you for one.
+
 1. Call `oy_panel_list`. A panel about the same thing exists: change that one,
    with its `id`. Never delete a panel to make it again.
 2. Take the first kind in the table that fits.

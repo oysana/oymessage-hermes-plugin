@@ -1,0 +1,1 @@
+import{C as e,S as t,t as n,v as r}from"./store-DZ7dosEw.mjs";async function i(e,n,i,a,o){try{return await t(e,n,i,a,o)}catch(e){return r(e),!1}}function a(t){e(t).catch(r)}function o(e,t,r){n.getState().saveMessageForm(e,t,r)}export{i as n,a as r,o as t};

@@ -1,0 +1,12 @@
+{
+  "name": "OyMessage",
+  "short_name": "Оу",
+  "lang": "ru",
+  "id": "/dashboard-plugins/oymessage/app/index.html",
+  "start_url": "/dashboard-plugins/oymessage/app/index.html#/home",
+  "scope": "/dashboard-plugins/oymessage/app/",
+  "display": "standalone",
+  "background_color": "#4079b1",
+  "theme_color": "#2e6bb5",
+  "icons": [{ "src": "oy-app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }]
+}

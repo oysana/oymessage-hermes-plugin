@@ -1,0 +1,1 @@
+import{J as e,K as t,rt as n}from"./web-BXvazTyd.mjs";function r(r){let[i,a]=e(0,{ownedWrite:!0});return n(r.subscribe(()=>a(e=>e+1))),t(()=>(i(),r.read()),{equals:Object.is})}export{r as t};

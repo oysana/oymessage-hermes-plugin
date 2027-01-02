@@ -1,0 +1,1 @@
+var e=/swiftshader|llvmpipe|softpipe|software (?:rasterizer|renderer)|basic render driver/i;function t(t){let n=t.getExtension(`WEBGL_debug_renderer_info`),r=t.getParameter(n?n.UNMASKED_RENDERER_WEBGL:t.RENDERER);return typeof r==`string`&&e.test(r)}export{t};
